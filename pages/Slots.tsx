@@ -23,7 +23,7 @@ const SYMBOLS: SymbolDef[] = [
     mult3: 5,
     mult4: 20,
     mult5: 100,
-    color: 'from-amber-400 to-yellow-600 text-slate-950',
+    color: 'from-emerald-400 to-lime-500 text-slate-950',
     isWild: true,
   },
   {
@@ -52,7 +52,7 @@ const SYMBOLS: SymbolDef[] = [
     mult3: 2,
     mult4: 6,
     mult5: 25,
-    color: 'from-orange-400 to-amber-700 text-white',
+    color: 'from-emerald-400 to-emerald-700 text-white',
   },
   {
     id: 'ELEPHANT',
@@ -65,7 +65,7 @@ const SYMBOLS: SymbolDef[] = [
   },
   {
     id: 'LOTUS',
-    label: 'Golden Lotus',
+    label: 'Emerald Lotus',
     badge: '🪷',
     mult3: 1,
     mult4: 2.5,
@@ -190,7 +190,7 @@ export const Slots: React.FC = () => {
       const payout = Math.floor(bet * totalMult);
 
       gameEngine.placeBet(
-        'Maharaja Gold Slots',
+        'K Winners Emerald Slots',
         isFreeSpin ? 0.01 : bet,
         isFreeSpin ? totalMult * bet * 100 : totalMult
       );
@@ -212,10 +212,10 @@ export const Slots: React.FC = () => {
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
             <span>Total Spin Bet (KES)</span>
-            <span className="font-mono text-amber-400">5×3 · 10 Paylines</span>
+            <span className="font-mono text-emerald-400">5×3 · 10 Paylines</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">KSh</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -256,7 +256,7 @@ export const Slots: React.FC = () => {
 
         {/* 5-Reel Paytable */}
         <div className="bg-[#151f30] rounded-xl border border-white/10 p-3.5 space-y-2">
-          <div className="flex justify-between items-center text-[11px] font-bold uppercase tracking-wider text-amber-400">
+          <div className="flex justify-between items-center text-[11px] font-bold uppercase tracking-wider text-emerald-400">
             <span className="flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" /> Symbol Paytable
             </span>
@@ -267,7 +267,7 @@ export const Slots: React.FC = () => {
               <span className="text-slate-200 flex items-center gap-1.5">
                 <span>{s.badge}</span> {s.label}
               </span>
-              <span className="font-mono font-bold text-amber-400">
+              <span className="font-mono font-bold text-emerald-400">
                 {s.mult3}× / {s.mult4}× / {s.mult5}×
               </span>
             </div>
@@ -282,7 +282,7 @@ export const Slots: React.FC = () => {
             className={`w-full py-4 font-black uppercase tracking-wider rounded-xl transition-all active:scale-[0.99] text-sm ${
               freeSpinsLeft > 0
                 ? 'bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 shadow-[0_8px_25px_rgba(34,211,238,0.4)]'
-                : 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-[0_8px_25px_rgba(245,158,11,0.3)]'
+                : 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 shadow-[0_8px_25px_rgba(245,158,11,0.3)]'
             }`}
           >
             {spinning
@@ -304,8 +304,8 @@ export const Slots: React.FC = () => {
       <div className="flex-1 royal-surface p-4 sm:p-8 flex flex-col items-center justify-between">
         <div className="w-full max-w-[680px] flex items-center justify-between flex-wrap gap-2">
           <div>
-            <div className="text-xs font-bold uppercase tracking-widest text-amber-400">
-              Maharaja Gold 5×3 Video Slots
+            <div className="text-xs font-bold uppercase tracking-widest text-emerald-400">
+              K Winners Emerald 5×3 Video Slots
             </div>
             <h2 className="text-lg sm:text-xl font-black text-white">
               👑 Crown Wild Substitutes · 3+ 💎 Scatters Award 5 Free Spins (3×)
@@ -319,7 +319,7 @@ export const Slots: React.FC = () => {
         </div>
 
         {/* 5x3 Slot Cabinet */}
-        <div className="my-auto p-3 sm:p-5 rounded-3xl bg-[#090d16] border-4 border-amber-500/60 shadow-[0_0_50px_rgba(245,158,11,0.2)] w-full max-w-[680px]">
+        <div className="my-auto p-3 sm:p-5 rounded-3xl bg-[#090d16] border-4 border-emerald-500/60 shadow-[0_0_50px_rgba(245,158,11,0.2)] w-full max-w-[680px]">
           <div className="grid grid-cols-5 gap-2 sm:gap-3">
             {[0, 1, 2].map((rIdx) =>
               [0, 1, 2, 3, 4].map((cIdx) => {
@@ -332,7 +332,7 @@ export const Slots: React.FC = () => {
                       isWinner
                         ? 'border-emerald-400 bg-emerald-950/60 scale-105 shadow-[0_0_20px_rgba(16,185,129,0.45)]'
                         : rIdx === 1
-                        ? 'border-amber-400/35'
+                        ? 'border-emerald-400/35'
                         : 'border-white/10'
                     } ${spinning ? 'animate-pulse scale-95' : ''}`}
                   >

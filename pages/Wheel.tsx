@@ -18,7 +18,7 @@ const COLOR_MAP: Record<number, string> = {
   1.5: '#0284c7',
   2: '#10b981',
   3: '#8b5cf6',
-  5: '#f59e0b',
+  5: '#10b981',
   10: '#ec4899',
   20: '#e11d48',
   30: '#e11d48',
@@ -108,8 +108,8 @@ export const Wheel: React.FC = () => {
             <span>Bet Amount (KES)</span>
             <span className="font-mono text-slate-300">{formatKES(bet, 0)}</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">KSh</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -156,7 +156,7 @@ export const Wheel: React.FC = () => {
                 onClick={() => setRisk(r)}
                 className={`py-2 rounded-lg text-xs font-bold transition-all ${
                   risk === r
-                    ? 'bg-amber-500 text-slate-950 shadow'
+                    ? 'bg-emerald-500 text-slate-950 shadow'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -213,7 +213,7 @@ export const Wheel: React.FC = () => {
           <button
             onClick={spin}
             disabled={spinning}
-            className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
+            className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
           >
             {spinning ? 'Spinning Wheel...' : `Spin Wheel (${formatKES(bet, 0)})`}
           </button>
@@ -230,7 +230,7 @@ export const Wheel: React.FC = () => {
       <div className="flex-1 bg-[#0d1422] p-6 sm:p-8 flex flex-col items-center justify-center relative">
         <div className="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center">
           {/* Top Pointer */}
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 w-6 h-6 bg-amber-400 rotate-45 border-2 border-slate-950 shadow-lg" />
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 w-6 h-6 bg-emerald-400 rotate-45 border-2 border-slate-950 shadow-lg" />
 
           {/* SVG Spoked Wheel */}
           <svg
@@ -238,7 +238,7 @@ export const Wheel: React.FC = () => {
             className="w-full h-full drop-shadow-[0_10px_35px_rgba(0,0,0,0.65)] transition-transform duration-[1500ms] ease-out"
             style={{ transform: `rotate(${rotation}deg)` }}
           >
-            <circle cx="120" cy="120" r="116" fill="#0f172a" stroke="#f59e0b" strokeWidth="4" />
+            <circle cx="120" cy="120" r="116" fill="#0f172a" stroke="#10b981" strokeWidth="4" />
             {segments.map((seg, i) => {
               const step = 360 / segments.length;
               const startAngle = i * step;
@@ -277,8 +277,8 @@ export const Wheel: React.FC = () => {
                 </g>
               );
             })}
-            <circle cx="120" cy="120" r="28" fill="#0b101b" stroke="#f59e0b" strokeWidth="4" />
-            <circle cx="120" cy="120" r="10" fill="#f59e0b" />
+            <circle cx="120" cy="120" r="28" fill="#0b101b" stroke="#10b981" strokeWidth="4" />
+            <circle cx="120" cy="120" r="10" fill="#10b981" />
           </svg>
         </div>
 

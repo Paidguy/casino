@@ -125,7 +125,7 @@ export const Plinko: React.FC = () => {
 
           ctx.beginPath();
           ctx.arc(x, y, rows === 16 ? 3.8 : 4.8, 0, Math.PI * 2);
-          ctx.fillStyle = flash > 0 ? '#fbbf24' : '#cbd5e1';
+          ctx.fillStyle = flash > 0 ? '#34d399' : '#cbd5e1';
           ctx.fill();
         }
       }
@@ -172,11 +172,11 @@ export const Plinko: React.FC = () => {
         ctx.beginPath();
         ctx.arc(b.x, b.y, rows === 16 ? 7 : 8.5, 0, Math.PI * 2);
         const grad = ctx.createRadialGradient(b.x - 2, b.y - 2, 1, b.x, b.y, 9);
-        grad.addColorStop(0, '#fef08a');
-        grad.addColorStop(0.55, '#f59e0b');
-        grad.addColorStop(1, '#d97706');
+        grad.addColorStop(0, '#d1fae5');
+        grad.addColorStop(0.55, '#10b981');
+        grad.addColorStop(1, '#059669');
         ctx.fillStyle = grad;
-        ctx.shadowColor = '#f59e0b';
+        ctx.shadowColor = '#10b981';
         ctx.shadowBlur = 12;
         ctx.fill();
         ctx.restore();
@@ -195,7 +195,7 @@ export const Plinko: React.FC = () => {
     const dist = Math.abs(idx - (total - 1) / 2) / ((total - 1) / 2);
     if (dist > 0.8) return 'bg-rose-600 text-white border-rose-400';
     if (dist > 0.5) return 'bg-orange-500 text-slate-950 border-orange-300';
-    if (dist > 0.25) return 'bg-amber-500 text-slate-950 border-amber-300';
+    if (dist > 0.25) return 'bg-emerald-500 text-slate-950 border-emerald-300';
     return 'bg-yellow-400 text-slate-950 border-yellow-200';
   };
 
@@ -209,8 +209,8 @@ export const Plinko: React.FC = () => {
             <span>Bet Amount (KES)</span>
             <span className="font-mono text-slate-300">{formatKES(bet, 0)}</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden transition-colors">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">KSh</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden transition-colors">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -299,7 +299,7 @@ export const Plinko: React.FC = () => {
                 setTimeout(() => dropBall(), i * 110);
               }
             }}
-            className="w-full py-2.5 bg-[#151f30] hover:bg-[#1e2b42] text-amber-400 font-bold text-xs uppercase tracking-wider rounded-xl border border-amber-500/25 transition-colors flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 bg-[#151f30] hover:bg-[#1e2b42] text-emerald-400 font-bold text-xs uppercase tracking-wider rounded-xl border border-emerald-500/25 transition-colors flex items-center justify-center gap-1.5"
           >
             <Sparkles className="w-3.5 h-3.5" /> Drop 5 Balls Burst
           </button>

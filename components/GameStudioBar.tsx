@@ -39,12 +39,12 @@ const GAME_META: Record<string, GameMeta> = {
     mathFormula: 'CrashPoint = max(1.00, floor((0.99 / (1 - r)) * 100) / 100)',
   },
   '/mines': {
-    title: 'Gold Mines',
+    title: 'Emerald Mines',
     rtp: '99.00%',
     edge: '1.00%',
     maxWin: '24.75×+',
     summary:
-      '25-tile 5×5 grid containing 1 to 24 hidden mines. Every revealed 24K Gold Gem compounds your payout multiplier.',
+      '25-tile 5×5 grid containing 1 to 24 hidden mines. Every revealed Emerald Gem compounds your payout multiplier.',
     mathFormula: 'Multiplier(m, k) = 0.99 / prod_{i=0..k-1} ((25 - m - i) / (25 - i))',
   },
   '/plinko': {
@@ -57,7 +57,7 @@ const GAME_META: Record<string, GameMeta> = {
     mathFormula: 'SlotIndex = sum_{i=1..Rows} Bernoulli(r_i >= 0.5)',
   },
   '/roulette': {
-    title: 'European Roulette',
+    title: 'Roulette',
     rtp: '97.30%',
     edge: '2.70%',
     maxWin: '36×',
@@ -66,30 +66,30 @@ const GAME_META: Record<string, GameMeta> = {
     mathFormula: 'WinningPocket = floor(r * 37) in {0..36}',
   },
   '/matka': {
-    title: 'Kalyan Matka',
+    title: 'Number Draw',
     rtp: '95.00%',
     edge: '5.00%',
     maxWin: '600×',
     summary:
-      'Official 3-card Indian number draw. Bet on Single Digit (0–9, 9.5×), Double Digit Pair (00–99, 95×), 3-Card Combo (150×–600×), or Even/Odd.',
+      'A three-card number draw. Pick a single digit, a two-digit pair, a three-card combination, or even/odd.',
     mathFormula: 'SingleDigit = (Card1 + Card2 + Card3) mod 10',
   },
   '/teenpatti': {
-    title: 'Teen Patti Royal',
+    title: 'Three-Card Poker',
     rtp: '97.50%',
     edge: '2.50%',
     maxWin: '40×',
     summary:
-      '3-Card Indian Poker against the Dealer. Play Seen (1.95×) or Blind (2.10×) plus optional Pair Plus bonus payouts up to 40×.',
+      'Compare your three-card poker hand against the dealer. Play Seen or Blind, with an optional Pair Plus side bet.',
     mathFormula: '52-Card Fisher-Yates Permutation via HMAC-SHA256 Byte Stream',
   },
   '/andarbahar': {
-    title: 'Andar Bahar Live',
+    title: 'Inside or Outside',
     rtp: '98.00%',
     edge: '2.00%',
     maxWin: '8.00×',
     summary:
-      'Alternating cards are dealt to Inside (Andar 1.90×) and Outside (Bahar 2.00×) until a card matches the Target Joker rank.',
+      'Cards are dealt alternately into the Inside and Outside piles. Predict which pile receives a card matching the target rank.',
     mathFormula: '52-Card Alternating Deal until Rank(Card_k) == Rank(Joker)',
   },
   '/blackjack': {
@@ -111,7 +111,7 @@ const GAME_META: Record<string, GameMeta> = {
     mathFormula: 'HandScore = (Card1 + Card2 [+ Card3]) mod 10',
   },
   '/slots': {
-    title: 'Maharaja Gold Slots',
+    title: 'K Winners Emerald Slots',
     rtp: '97.00%',
     edge: '3.00%',
     maxWin: '300×',
@@ -214,7 +214,7 @@ export const GameStudioBar: React.FC<{ pathname: string }> = ({ pathname }) => {
           <span className="px-2.5 py-0.5 rounded-md bg-[#151f30] border border-white/10 text-[11px] font-mono font-bold text-emerald-400">
             RTP {meta.rtp}
           </span>
-          <span className="px-2.5 py-0.5 rounded-md bg-[#151f30] border border-white/10 text-[11px] font-mono font-bold text-amber-400">
+          <span className="px-2.5 py-0.5 rounded-md bg-[#151f30] border border-white/10 text-[11px] font-mono font-bold text-emerald-400">
             Max Win {meta.maxWin}
           </span>
           <span className="hidden md:inline text-[11px] font-mono text-slate-400">
@@ -228,11 +228,11 @@ export const GameStudioBar: React.FC<{ pathname: string }> = ({ pathname }) => {
             onClick={() => setShowStats(!showStats)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-colors ${
               showStats
-                ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                 : 'bg-[#151f30] border-white/10 text-slate-300 hover:text-white'
             }`}
           >
-            <BarChart2 className="w-3.5 h-3.5 text-amber-400" />
+            <BarChart2 className="w-3.5 h-3.5 text-emerald-400" />
             <span>Live Stats</span>
             <span
               className={`font-mono text-[11px] ${
@@ -297,8 +297,8 @@ export const GameStudioBar: React.FC<{ pathname: string }> = ({ pathname }) => {
               <span className="text-rose-400">{session.totalLosses} Losses</span>
             </div>
             <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
-              <Award className="w-3.5 h-3.5 text-amber-400" /> Best Hit:{' '}
-              <span className="font-mono text-amber-400 font-bold">
+              <Award className="w-3.5 h-3.5 text-emerald-400" /> Best Hit:{' '}
+              <span className="font-mono text-emerald-400 font-bold">
                 {session.maxMultiplier.toFixed(2)}×
               </span>
             </div>
@@ -337,7 +337,7 @@ export const GameStudioBar: React.FC<{ pathname: string }> = ({ pathname }) => {
       {showRules && (
         <div className="bg-[#111927] border border-white/10 rounded-2xl p-5 space-y-2 shadow-xl">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black uppercase tracking-wider text-amber-400">
+            <h3 className="text-sm font-black uppercase tracking-wider text-emerald-400">
               {meta.title} — Official Rules & Mathematical Model
             </h3>
             <span className="text-xs font-mono text-slate-400">
@@ -395,7 +395,7 @@ export const GameStudioBar: React.FC<{ pathname: string }> = ({ pathname }) => {
                   <label className="block font-bold uppercase text-slate-400 mb-1">
                     Next Round Nonce
                   </label>
-                  <div className="bg-[#0b101b] border border-white/10 rounded-xl p-2.5 font-mono text-amber-400 font-bold">
+                  <div className="bg-[#0b101b] border border-white/10 rounded-xl p-2.5 font-mono text-emerald-400 font-bold">
                     #{session.nonce}
                   </div>
                 </div>
@@ -412,7 +412,7 @@ export const GameStudioBar: React.FC<{ pathname: string }> = ({ pathname }) => {
                   <div className="font-mono text-[11px] text-slate-400 truncate">
                     HMAC: {hmacSha256Sync(session.serverSeed, `${lastBet.clientSeed}:${lastBet.nonce}:0`)}
                   </div>
-                  <div className="font-mono text-[11px] text-amber-400">
+                  <div className="font-mono text-[11px] text-emerald-400">
                     Normalized Float r ={' '}
                     {generateProvablyFairFloats(
                       session.serverSeed,
@@ -434,11 +434,11 @@ export const GameStudioBar: React.FC<{ pathname: string }> = ({ pathname }) => {
                     type="text"
                     value={clientSeedInput}
                     onChange={(e) => setClientSeedInput(e.target.value)}
-                    className="flex-1 bg-[#0b101b] border border-white/10 rounded-xl px-3 py-2 font-mono text-white focus:outline-none focus:border-amber-400"
+                    className="flex-1 bg-[#0b101b] border border-white/10 rounded-xl px-3 py-2 font-mono text-white focus:outline-none focus:border-emerald-400"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black uppercase rounded-xl flex items-center gap-1.5"
+                    className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black uppercase rounded-xl flex items-center gap-1.5"
                   >
                     <RefreshCw className="w-3.5 h-3.5" /> Rotate
                   </button>

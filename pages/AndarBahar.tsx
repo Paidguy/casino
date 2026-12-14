@@ -112,7 +112,7 @@ export const AndarBahar: React.FC = () => {
 
           const effectiveMult = Number((totalReturn / totalWager).toFixed(2));
           gameEngine.placeBet(
-            'Andar Bahar Live',
+            'Inside or Outside',
             totalWager,
             effectiveMult,
             `${winningSide} on Card #${cardsDealt}`
@@ -138,7 +138,7 @@ export const AndarBahar: React.FC = () => {
     return (
       <div
         className={`w-16 h-24 sm:w-20 sm:h-28 rounded-xl bg-white border-2 p-2 flex flex-col justify-between shadow-lg shrink-0 ${
-          highlight ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-200'
+          highlight ? 'border-emerald-400 ring-2 ring-emerald-400/50' : 'border-slate-200'
         }`}
       >
         <div className={`text-xs sm:text-sm font-black leading-none ${isRed ? 'text-rose-600' : 'text-slate-900'}`}>
@@ -199,11 +199,11 @@ export const AndarBahar: React.FC = () => {
         {/* Bet Amount */}
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Main Bet (₹)</span>
-            <span className="font-mono text-slate-300">₹{bet.toLocaleString('en-IN')}</span>
+            <span>Main Bet (KSh)</span>
+            <span className="font-mono text-slate-300">KSh {bet.toLocaleString('en-KE')}</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -231,7 +231,7 @@ export const AndarBahar: React.FC = () => {
         {/* Total Cards Dealt Range Side Bet */}
         <div>
           <label className="block text-xs font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Cards Dealt Side Bet (+25% Stake)
+            <Sparkles className="w-3.5 h-3.5 text-emerald-400" /> Cards Dealt Side Bet (+25% Stake)
           </label>
           <div className="grid grid-cols-2 gap-1.5">
             {RANGE_OPTIONS.map((opt) => (
@@ -241,7 +241,7 @@ export const AndarBahar: React.FC = () => {
                 disabled={dealing}
                 className={`py-2 px-2.5 rounded-lg text-xs font-bold border transition-all ${
                   rangeBet === opt.id
-                    ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                     : 'bg-[#151f30] border-white/10 text-slate-400 hover:text-white'
                 } ${opt.id === 'NONE' ? 'col-span-2' : ''}`}
               >
@@ -260,7 +260,7 @@ export const AndarBahar: React.FC = () => {
           >
             {dealing
               ? 'Dealing 52-Card Shoe...'
-              : `Deal Cards (₹${totalWager.toLocaleString('en-IN')})`}
+              : `Deal Cards (KSh ${totalWager.toLocaleString('en-KE')})`}
           </button>
         </div>
 
@@ -271,18 +271,18 @@ export const AndarBahar: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Andar Bahar Table Stage */}
+      {/* Main Inside or Outside Table Stage */}
       <div className="flex-1 felt-surface p-6 sm:p-8 flex flex-col justify-between gap-6">
         {/* Top Target Card (Joker) Showcase */}
         <div className="bg-[#0b111e]/85 border border-white/10 rounded-2xl p-4 flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-4">
             {renderCard(joker, true)}
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-amber-400">
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-400">
                 Target Card (Joker Rank: {joker.rank})
               </div>
               <div className="text-lg sm:text-xl font-black text-white mt-0.5">
-                First side dealt a <span className="text-amber-400">"{joker.rank}"</span> wins the round
+                First side dealt a <span className="text-emerald-400">"{joker.rank}"</span> wins the round
               </div>
               <div className="text-xs text-slate-400 mt-1">
                 Cards alternate starting with Inside (Andar), then Outside (Bahar)
@@ -304,7 +304,7 @@ export const AndarBahar: React.FC = () => {
               </div>
               <div className="text-xl font-mono font-black">
                 {resultInfo.payout > 0
-                  ? `Won +₹${resultInfo.payout.toLocaleString('en-IN')}`
+                  ? `Won +KSh ${resultInfo.payout.toLocaleString('en-KE')}`
                   : 'No Win'}
               </div>
             </div>

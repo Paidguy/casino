@@ -1,0 +1,14 @@
+K Winners Club update
+
+Copy these files into the matching folders in your project, replacing the existing versions.
+
+Changes:
+- Removed automatic 25,000-credit Aviator refill and 10,000-credit Quick Number Draw refill.
+- Reset Demo Credits now restores KSh 500.
+- Removed the unlimited Daily Bonus claim. Quick Credit remains KSh 100 per click.
+- Renamed the three games: Number Draw, Three-Card Poker, and Inside or Outside.
+- Localized the three game screens to KSh and en-KE formatting; Number Draw sample markets use Kenyan city names.
+- Kept existing route paths and game mechanics.
+
+After copying, run: npm run build
+This patch has not been built against your local node_modules or tested in your browser.

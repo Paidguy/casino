@@ -10,7 +10,8 @@ import {
   BazarMarketResult,
 } from '../types';
 
-const DAILY_ALLOWANCE = 25000;
+const INITIAL_BALANCE = 500;
+// Retain this legacy key to preserve existing browser demo sessions across the rebrand.
 const STORAGE_KEY = 'maharaja_bookie_session_v4';
 
 export function formatKES(amount: number, decimals = 2): string {
@@ -174,7 +175,7 @@ export function generateUTR(): string {
 export const LIVE_BAZAR_MARKETS: BazarMarketResult[] = [
   {
     id: 'kalyan',
-    name: 'KALYAN OFFICIAL',
+    name: 'NAIROBI CENTRAL',
     openTime: '04:15 PM',
     closeTime: '06:15 PM',
     openPanna: '148',
@@ -184,7 +185,7 @@ export const LIVE_BAZAR_MARKETS: BazarMarketResult[] = [
   },
   {
     id: 'worli',
-    name: 'WORLI MUMBAI',
+    name: 'MOMBASA COAST',
     openTime: '07:00 PM',
     closeTime: '09:30 PM',
     openPanna: '369',
@@ -194,7 +195,7 @@ export const LIVE_BAZAR_MARKETS: BazarMarketResult[] = [
   },
   {
     id: 'milan_night',
-    name: 'MILAN NIGHT',
+    name: 'KISUMU EVENING',
     openTime: '09:00 PM',
     closeTime: '11:00 PM',
     openPanna: '279',
@@ -204,7 +205,7 @@ export const LIVE_BAZAR_MARKETS: BazarMarketResult[] = [
   },
   {
     id: 'rajdhani',
-    name: 'RAJDHANI NIGHT',
+    name: 'NAKURU NIGHT',
     openTime: '09:30 PM',
     closeTime: '11:45 PM',
     openPanna: '458',
@@ -214,7 +215,7 @@ export const LIVE_BAZAR_MARKETS: BazarMarketResult[] = [
   },
   {
     id: 'main_bazar',
-    name: 'MAIN BAZAR',
+    name: 'ELDORET CENTRAL',
     openTime: '09:40 PM',
     closeTime: '12:05 AM',
     openPanna: '129',
@@ -282,12 +283,12 @@ export const KENO_PAYOUTS: Record<'LOW' | 'MEDIUM' | 'HIGH', Record<number, numb
 };
 
 const BOTS: LeaderboardEntry[] = [
-  { username: 'Vikram_Mumbai', wagered: 1842500, profit: 464200, maxMultiplier: 412.5, vipTier: 'Diamond', city: 'Mumbai' },
-  { username: 'Rohan_Bengaluru', wagered: 1319000, profit: 328900, maxMultiplier: 1000.0, vipTier: 'Platinum', city: 'Bengaluru' },
-  { username: 'Aarav_Delhi', wagered: 894200, profit: 194000, maxMultiplier: 150.0, vipTier: 'Platinum', city: 'New Delhi' },
-  { username: 'Karan_Hyderabad', wagered: 528400, profit: 114200, maxMultiplier: 95.0, vipTier: 'Gold', city: 'Hyderabad' },
-  { username: 'Kabir_Pune', wagered: 284500, profit: 54200, maxMultiplier: 88.4, vipTier: 'Gold', city: 'Pune' },
-  { username: 'Aditya_Jaipur', wagered: 142100, profit: 25300, maxMultiplier: 41.0, vipTier: 'Silver', city: 'Jaipur' },
+  { username: 'Brian_Nairobi', wagered: 1842500, profit: 464200, maxMultiplier: 412.5, vipTier: 'Diamond', city: 'Nairobi' },
+  { username: 'Amina_Mombasa', wagered: 1319000, profit: 328900, maxMultiplier: 1000.0, vipTier: 'Platinum', city: 'Mombasa' },
+  { username: 'Kevin_Kisumu', wagered: 894200, profit: 194000, maxMultiplier: 150.0, vipTier: 'Platinum', city: 'Kisumu' },
+  { username: 'Faith_Nakuru', wagered: 528400, profit: 114200, maxMultiplier: 95.0, vipTier: 'Emerald', city: 'Nakuru' },
+  { username: 'Mercy_Eldoret', wagered: 284500, profit: 54200, maxMultiplier: 88.4, vipTier: 'Emerald', city: 'Eldoret' },
+  { username: 'Dan_Nyeri', wagered: 142100, profit: 25300, maxMultiplier: 41.0, vipTier: 'Silver', city: 'Nyeri' },
 ];
 
 export class SimulationEngine {
@@ -330,16 +331,17 @@ export class SimulationEngine {
     });
 
     const serverSeed = randomHex(32);
+    // Keep the legacy seed prefix so existing session and fairness data remain compatible.
     const clientSeed = 'maharaja_' + randomHex(8);
 
     return {
       id: randomHex(8),
       username: 'Player_' + Math.floor(1000 + Math.random() * 9000),
-      balance: DAILY_ALLOWANCE,
+      balance: INITIAL_BALANCE,
       vaultBalance: 0,
       rakebackBalance: 0,
       isAdmin: false,
-      startBalance: DAILY_ALLOWANCE,
+      startBalance: INITIAL_BALANCE,
       startTime: Date.now(),
       totalBets: 0,
       totalWagered: 0,
@@ -352,7 +354,7 @@ export class SimulationEngine {
         {
           id: 'WELCOME_CREDIT',
           type: 'DEPOSIT',
-          amount: DAILY_ALLOWANCE,
+          amount: INITIAL_BALANCE,
           timestamp: Date.now(),
           status: 'COMPLETED',
           method: 'Welcome Bonus Credit',
@@ -457,9 +459,9 @@ export class SimulationEngine {
     if (wagered >= 300000)
       return { name: 'Platinum', next: 'Diamond', progress: ((wagered - 300000) / 700000) * 100, rakebackRate: 0.015 };
     if (wagered >= 100000)
-      return { name: 'Gold', next: 'Platinum', progress: ((wagered - 100000) / 200000) * 100, rakebackRate: 0.012 };
+      return { name: 'Emerald', next: 'Platinum', progress: ((wagered - 100000) / 200000) * 100, rakebackRate: 0.012 };
     if (wagered >= 25000)
-      return { name: 'Silver', next: 'Gold', progress: ((wagered - 25000) / 75000) * 100, rakebackRate: 0.01 };
+      return { name: 'Silver', next: 'Emerald', progress: ((wagered - 25000) / 75000) * 100, rakebackRate: 0.01 };
     return { name: 'Bronze', next: 'Silver', progress: (wagered / 25000) * 100, rakebackRate: 0.0075 };
   }
 
@@ -470,6 +472,7 @@ export class SimulationEngine {
     const oldNonce = this.session.nonce;
 
     const nextServerSeed = randomHex(32);
+    // Retain the legacy prefix for compatibility with existing fairness records.
     const nextClientSeed = newClientSeed && newClientSeed.trim() ? newClientSeed.trim() : 'maharaja_' + randomHex(8);
 
     this.session.seedHistory = [
@@ -548,15 +551,19 @@ export class SimulationEngine {
   private resolveGameType(game: GameType | string): GameType {
     const nameMap: Record<string, GameType> = {
       'Aviator Crash': GameType.CRASH,
-      'Gold Mines': GameType.MINES,
+      'Emerald Mines': GameType.MINES,
       'Plinko': GameType.PLINKO,
       'European Roulette': GameType.ROULETTE,
+      // Legacy game-name aliases remain for older saved bet histories.
       'Kalyan Matka': GameType.MATKA,
+      'Number Draw': GameType.MATKA,
       'Teen Patti Royal': GameType.TEENPATTI,
+      'Three-Card Poker': GameType.TEENPATTI,
       'Andar Bahar Live': GameType.ANDARBAHAR,
+      'Inside or Outside': GameType.ANDARBAHAR,
       'Blackjack 21': GameType.BLACKJACK,
       'Royal Baccarat': GameType.BACCARAT,
-      'Maharaja Gold Slots': GameType.SLOTS,
+      'K Winners Emerald Slots': GameType.SLOTS,
       'Fortune Wheel': GameType.WHEEL,
       'Keno 40': GameType.KENO,
       'Classic Dice': GameType.DICE,
@@ -742,7 +749,7 @@ export class SimulationEngine {
     return refUtr;
   }
 
-  public reloadBalance(amount = 25000): string {
+  public reloadBalance(amount = 100): string {
     return this.deposit(amount, 'Instant Wallet Top-Up');
   }
 
@@ -811,7 +818,7 @@ export class SimulationEngine {
         profit: playerProfit,
         maxMultiplier: this.session.maxMultiplier,
         vipTier: vip.name,
-        city: 'India',
+        city: 'Nairobi',
         isPlayer: true,
       },
     ].sort((a, b) => b.wagered - a.wagered);
@@ -859,8 +866,8 @@ export class SimulationEngine {
   }
 
   public resetBalance() {
-    this.session.balance = DAILY_ALLOWANCE;
-    this.logTransaction('BAILOUT', DAILY_ALLOWANCE, 'Demo Balance Refill');
+    this.session.balance = INITIAL_BALANCE;
+    this.logTransaction('BAILOUT', INITIAL_BALANCE, 'Demo Balance Reset');
     this.saveSession(this.session);
   }
 

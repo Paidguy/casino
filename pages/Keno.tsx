@@ -85,8 +85,8 @@ export const Keno: React.FC = () => {
             <span>Bet Amount (KES)</span>
             <span className="font-mono text-slate-300">{formatKES(bet, 0)}</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">KSh</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -117,7 +117,7 @@ export const Keno: React.FC = () => {
             disabled={drawing}
             className="py-2.5 bg-[#151f30] hover:bg-[#1e2b42] text-slate-200 rounded-xl border border-white/10 text-xs font-bold flex items-center justify-center gap-1.5"
           >
-            <Shuffle className="w-3.5 h-3.5 text-amber-400" /> Auto Pick 8
+            <Shuffle className="w-3.5 h-3.5 text-emerald-400" /> Auto Pick 8
           </button>
           <button
             onClick={() => {
@@ -167,7 +167,7 @@ export const Keno: React.FC = () => {
               cls =
                 'bg-emerald-500 text-slate-950 border-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.5)] scale-105';
             } else if (isPicked) {
-              cls = 'bg-amber-500 text-slate-950 border-amber-300 shadow-md';
+              cls = 'bg-emerald-500 text-slate-950 border-emerald-300 shadow-md';
             } else if (isDrawn) {
               cls = 'bg-rose-500/25 text-rose-300 border-rose-500/50';
             }

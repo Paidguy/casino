@@ -39,7 +39,7 @@ export const Statistics: React.FC = () => {
         <div className="bg-[#111927] p-5 rounded-2xl border border-white/10">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2">
             <span>Total Wagered</span>
-            <BarChart3 className="w-4 h-4 text-amber-400" />
+            <BarChart3 className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-2xl font-mono font-black text-white">
             {formatKES(state.stats.totalWagered, 0)}
@@ -63,9 +63,9 @@ export const Statistics: React.FC = () => {
         <div className="bg-[#111927] p-5 rounded-2xl border border-white/10">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2">
             <span>Highest Multiplier Hit</span>
-            <Award className="w-4 h-4 text-amber-400" />
+            <Award className="w-4 h-4 text-emerald-400" />
           </div>
-          <div className="text-2xl font-mono font-black text-amber-400">
+          <div className="text-2xl font-mono font-black text-emerald-400">
             {state.stats.highestMultiplier.toFixed(2)}×
           </div>
         </div>
@@ -111,7 +111,7 @@ export const Statistics: React.FC = () => {
                       <td className="py-3 px-5 font-mono text-slate-300">
                         {formatKES(gs.wagered, 0)}
                       </td>
-                      <td className="py-3 px-5 font-mono text-amber-400">{rtp}%</td>
+                      <td className="py-3 px-5 font-mono text-emerald-400">{rtp}%</td>
                       <td
                         className={`py-3 px-5 font-mono font-bold text-right ${
                           net >= 0 ? 'text-emerald-400' : 'text-rose-400'
@@ -158,7 +158,7 @@ export const Statistics: React.FC = () => {
                     <td className="py-3 px-5 font-mono text-slate-300">
                       {formatKES(b.wager, 0)}
                     </td>
-                    <td className="py-3 px-5 font-mono font-bold text-amber-400">
+                    <td className="py-3 px-5 font-mono font-bold text-emerald-400">
                       {b.multiplier.toFixed(2)}×
                     </td>
                     <td

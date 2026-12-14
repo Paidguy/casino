@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Layout } from '../components/Layout';
 import { engine, formatKES } from '../services/engine';
 import { audio } from '../services/audio';
@@ -20,6 +20,8 @@ const BOT_NAMES = [
   'Karani',
   'Sambejo',
 ];
+
+const GRID_STEPS = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
 
 export default function Crash() {
   const [balance, setBalance] = useState<number>(engine.getSession().balance);
@@ -52,6 +54,22 @@ export default function Crash() {
   const activeStakeRef = useRef<number>(500);
   const mounted = useRef<boolean>(true);
 
+  const multTextRef = useRef<HTMLDivElement>(null);
+  const speedRef = useRef<number>(0.075);
+  const botsRef = useRef<SimPlayer[]>([]);
+  const lastSyncRef = useRef<number>(0);
+  const lastFrameRef = useRef<{ t: number; m: number; crashed: boolean }>({ t: 0, m: 1, crashed: false });
+
+  // The big multiplier readout is written straight to the DOM every frame, so React doesn't
+  // have to re-render the whole page 60 times a second
+  const writeMultiplier = (m: number) => {
+    if (multTextRef.current) multTextRef.current.textContent = `${m.toFixed(2)}×`;
+  };
+
+  useLayoutEffect(() => {
+    writeMultiplier(1.0);
+  }, []);
+
   const [displayMultiplier, setDisplayMultiplier] = useState<number>(1.0);
   const [cashedMultiplier, setCashedMultiplier] = useState<number | null>(null);
 
@@ -78,6 +96,7 @@ export default function Crash() {
       if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
       if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
       isGameRunning.current = false;
+      audio.stopEngine();
       setAutoActive(false);
     };
   }, []);
@@ -107,29 +126,33 @@ export default function Crash() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !canvas.parentElement) return;
+    const parent = canvas?.parentElement;
+    if (!canvas || !parent) return;
 
-    const updateCanvasSize = () => {
-      if (!canvas || !canvas.parentElement) return;
+    // Assigning canvas.width/height wipes the canvas, so only do it when the size really changed,
+    // and repaint the last frame straight away so a resize never leaves a blank or wrong frame.
+    const syncCanvasSize = () => {
       const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = Math.max(280, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(220, Math.floor(rect.height * dpr));
-      if (!isGameRunning.current) {
-        drawGraph(0, multiplierRef.current, gameState === 'CRASHED');
-      }
+      const rect = parent.getBoundingClientRect();
+      const nextW = Math.max(1, Math.floor(rect.width * dpr));
+      const nextH = Math.max(1, Math.floor(rect.height * dpr));
+      if (canvas.width === nextW && canvas.height === nextH) return;
+      canvas.width = nextW;
+      canvas.height = nextH;
+      const { t, m, crashed } = lastFrameRef.current;
+      drawGraph(t, m, crashed);
     };
 
-    updateCanvasSize();
-    const observer = new ResizeObserver(updateCanvasSize);
-    observer.observe(canvas.parentElement);
-    window.addEventListener('resize', updateCanvasSize);
+    syncCanvasSize();
+    const observer = new ResizeObserver(syncCanvasSize);
+    observer.observe(parent);
+    window.addEventListener('resize', syncCanvasSize);
 
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', updateCanvasSize);
+      window.removeEventListener('resize', syncCanvasSize);
     };
-  }, [gameState]);
+  }, []);
 
   const startRound = () => {
     const now = Date.now();
@@ -137,9 +160,6 @@ export default function Crash() {
     if (!mounted.current || isGameRunning.current) return;
 
     if (betAmount <= 0) return;
-    if (engine.getSession().balance < betAmount) {
-      engine.reloadBalance(Math.max(25000, betAmount * 4));
-    }
     if (!engine.deductStake(betAmount)) {
       setAutoActive(false);
       return;
@@ -156,10 +176,12 @@ export default function Crash() {
     }
 
     audio.playBet();
+    audio.startEngine();
     activeStakeRef.current = betAmount;
 
     const r = engine.peekNextRandom();
     crashPointRef.current = engine.getCrashPoint(r);
+    speedRef.current = engine.getSession().settings.instantBet ? 0.16 : 0.075;
 
     const bots = BOT_NAMES.map((name) => ({
       name,
@@ -168,6 +190,10 @@ export default function Crash() {
       cashedOut: false,
     }));
     setSimPlayers(bots);
+    botsRef.current = bots;
+    lastFrameRef.current = { t: 0, m: 1, crashed: false };
+    lastSyncRef.current = 0;
+    writeMultiplier(1.0);
 
     multiplierRef.current = 1.0;
     startTimeRef.current = performance.now();
@@ -185,11 +211,12 @@ export default function Crash() {
   const animate = (time: number) => {
     if (!isGameRunning.current || !mounted.current) return;
 
-    const speedFactor = engine.getSession().settings.instantBet ? 0.16 : 0.075;
+    // Speed is locked in at round start (speedRef) so the multiplier can never jump mid-round
     const elapsed = Math.max(0, (time - startTimeRef.current) / 1000);
-    const currentMult = Math.pow(Math.E, speedFactor * elapsed);
+    const currentMult = Math.exp(speedRef.current * elapsed);
 
     multiplierRef.current = currentMult;
+    audio.updateEngine(currentMult);
 
     const { enabled: autoCashEnabled, target: autoCashTarget } = cashOutConfigRef.current;
 
@@ -203,32 +230,39 @@ export default function Crash() {
       executeCashOut(autoCashTarget);
     }
 
-    setSimPlayers((prev) => {
-      let changed = false;
-      const next = prev.map((p) => {
-        if (!p.cashedOut && currentMult >= p.target && p.target <= crashPointRef.current) {
-          changed = true;
-          return { ...p, cashedOut: true };
-        }
-        return p;
-      });
-      return changed ? next : prev;
-    });
+    // Bots live in a ref; React state is only touched on the frame where one actually cashes out
+    let botCashedOut = false;
+    for (const p of botsRef.current) {
+      if (!p.cashedOut && currentMult >= p.target && p.target <= crashPointRef.current) {
+        p.cashedOut = true;
+        botCashedOut = true;
+      }
+    }
+    if (botCashedOut) setSimPlayers(botsRef.current.map((p) => ({ ...p })));
 
     if (currentMult >= crashPointRef.current) {
-      handleCrash(crashPointRef.current, elapsed);
+      handleCrash(crashPointRef.current);
     } else {
       drawGraph(elapsed, currentMult, false);
-      setDisplayMultiplier(currentMult);
+      writeMultiplier(currentMult);
+      // The money labels in the side panel only need ~10 updates per second
+      if (time - lastSyncRef.current >= 100) {
+        lastSyncRef.current = time;
+        setDisplayMultiplier(currentMult);
+      }
       requestRef.current = requestAnimationFrame(animate);
     }
   };
 
-  const handleCrash = (finalMult: number, elapsed: number) => {
+  const handleCrash = (finalMult: number) => {
     isGameRunning.current = false;
+    audio.stopEngine();
     if (requestRef.current) cancelAnimationFrame(requestRef.current);
 
-    drawGraph(elapsed, finalMult, true);
+    // Draw the exact moment the curve hits the crash point, not this frame's overshoot
+    const crashT = Math.max(0, Math.log(Math.max(1, finalMult)) / speedRef.current);
+    drawGraph(crashT, finalMult, true);
+    writeMultiplier(finalMult);
 
     if (mounted.current) {
       multiplierRef.current = finalMult;
@@ -238,7 +272,7 @@ export default function Crash() {
     }
 
     if (!hasCashedOutRef.current) {
-      audio.playLoss();
+      audio.playFlyAway();
       engine.settleDeductedBet(
         GameType.CRASH,
         activeStakeRef.current,
@@ -251,6 +285,7 @@ export default function Crash() {
     resetTimerRef.current = setTimeout(() => {
       if (mounted.current && !isGameRunning.current) {
         setGameState('IDLE');
+        drawGraph(0, 1, false); // back to an empty grid for the next flight
       }
     }, 1100);
   };
@@ -267,6 +302,7 @@ export default function Crash() {
     isCashOutProcessing.current = true;
     hasCashedOutRef.current = true;
 
+    audio.stopEngine();
     audio.playWin();
     engine.settleDeductedBet(
       GameType.CRASH,
@@ -281,6 +317,8 @@ export default function Crash() {
   };
 
   const drawGraph = (t: number, m: number, crashed: boolean) => {
+    lastFrameRef.current = { t, m, crashed };
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -289,66 +327,72 @@ export default function Crash() {
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.width;
     const h = canvas.height;
+    const k = speedRef.current;
 
+    // Always start from a clean, untransformed context
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
+
     const padLeft = 44 * dpr;
     const padRight = 24 * dpr;
     const padTop = 26 * dpr;
     const padBottom = 30 * dpr;
     const graphW = Math.max(10, w - padLeft - padRight);
     const graphH = Math.max(10, h - padTop - padBottom);
+    const baseY = padTop + graphH;
+
+    // Y follows the multiplier. X stays fixed for the first ~10s, then compresses so the
+    // plane parks at 85% of the width instead of flying off the right edge.
+    const maxScaleY = Math.max(2.0, m * 1.25);
+    const maxT = Math.max(12, t / 0.85);
+    const yRange = maxScaleY - 1;
+    const yFor = (mult: number) => baseY - ((mult - 1) / yRange) * graphH;
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
     ctx.lineWidth = 1 * dpr;
     ctx.fillStyle = '#64748b';
     ctx.font = `600 ${10 * dpr}px "JetBrains Mono", monospace`;
 
-    const maxScaleY = Math.max(2.0, m * 1.25);
-    for (let i = 0; i <= 4; i++) {
-      const yRatio = i / 4;
-      const yPos = padTop + graphH - yRatio * graphH;
-      const val = 1 + yRatio * (maxScaleY - 1);
-
+    // Grid lines sit on round numbers (1x, 2x, 5x...) and slide smoothly, instead of the labels
+    // changing value every frame
+    const step = GRID_STEPS.find((s) => yRange / s <= 5) ?? 5000;
+    const gridLine = (v: number) => {
+      const yPos = yFor(v);
       ctx.beginPath();
       ctx.moveTo(padLeft, yPos);
       ctx.lineTo(w - padRight, yPos);
       ctx.stroke();
-
-      ctx.fillText(`${val.toFixed(1)}x`, 6 * dpr, yPos + 3 * dpr);
+      ctx.fillText(`${Number.isInteger(v) ? v.toFixed(0) : v.toFixed(1)}x`, 6 * dpr, yPos + 3 * dpr);
+    };
+    gridLine(1);
+    for (let v = Math.max(step, Math.ceil(1 / step) * step); v <= maxScaleY; v += step) {
+      if (v > 1.0001) gridLine(v);
     }
 
-    if (t <= 0 && m <= 1.0) return;
+    if (!crashed && t <= 0 && m <= 1.0) return;
 
-    const strokeColor = crashed ? '#f43f5e' : hasCashedOutRef.current ? '#10b981' : '#f59e0b';
+    const strokeColor = crashed ? '#f43f5e' : hasCashedOutRef.current ? '#10b981' : '#10b981';
     ctx.strokeStyle = strokeColor;
     ctx.lineWidth = 4 * dpr;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
+    // Plot the real curve m(τ) = e^(kτ) for τ in [0, t]
     ctx.beginPath();
-    ctx.moveTo(padLeft, padTop + graphH);
+    ctx.moveTo(padLeft, baseY);
 
-    const steps = 60;
-    const maxT = Math.max(6, t * 1.15);
+    const steps = 120;
     let endX = padLeft;
-    let endY = padTop + graphH;
-
+    let endY = baseY;
     for (let i = 1; i <= steps; i++) {
-      const stepT = (t / steps) * i;
-      const progress = i / steps;
-      const stepM = 1 + Math.pow(progress, 1.8) * (m - 1);
-
-      const x = padLeft + (stepT / maxT) * graphW;
-      const y = padTop + graphH - ((stepM - 1) / (maxScaleY - 1)) * graphH;
-      ctx.lineTo(x, y);
-      if (i === steps) {
-        endX = x;
-        endY = y;
-      }
+      const stepT = (t * i) / steps;
+      endX = padLeft + (stepT / maxT) * graphW;
+      endY = yFor(Math.exp(k * stepT));
+      ctx.lineTo(endX, endY);
     }
     ctx.stroke();
 
-    const grad = ctx.createLinearGradient(0, padTop, 0, padTop + graphH);
+    const grad = ctx.createLinearGradient(0, padTop, 0, baseY);
     if (crashed) {
       grad.addColorStop(0, 'rgba(244, 63, 94, 0.28)');
       grad.addColorStop(1, 'rgba(244, 63, 94, 0.0)');
@@ -360,8 +404,8 @@ export default function Crash() {
       grad.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
     }
     ctx.fillStyle = grad;
-    ctx.lineTo(endX, padTop + graphH);
-    ctx.lineTo(padLeft, padTop + graphH);
+    ctx.lineTo(endX, baseY);
+    ctx.lineTo(padLeft, baseY);
     ctx.closePath();
     ctx.fill();
 
@@ -379,31 +423,60 @@ export default function Crash() {
     } else {
       ctx.save();
       ctx.translate(endX, endY);
-      const climbAngle = Math.min(-0.22, Math.max(-0.78, -0.25 - Math.min(1, t / 8) * 0.45));
+
+      // Nose follows the real slope of the curve at the plane's position
+      const slopeDx = graphW / maxT;
+      const slopeDy = -((k * m) / yRange) * graphH;
+      const climbAngle = Math.min(-0.12, Math.max(-1.1, Math.atan2(slopeDy, slopeDx)));
       ctx.rotate(climbAngle);
 
       const flameLen = (14 + Math.sin(t * 28) * 4) * dpr;
+
+      // Animated engine exhaust
       ctx.beginPath();
       ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
       ctx.ellipse(-flameLen * 0.75, 0, flameLen * 0.65, 3.5 * dpr, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Wide top-down aircraft silhouette
       ctx.beginPath();
-      ctx.moveTo(15 * dpr, 0);
-      ctx.lineTo(-9 * dpr, -8 * dpr);
-      ctx.lineTo(-4 * dpr, -1.8 * dpr);
-      ctx.lineTo(-12 * dpr, -4.5 * dpr);
-      ctx.lineTo(-10 * dpr, 0);
-      ctx.lineTo(-12 * dpr, 4.5 * dpr);
-      ctx.lineTo(-4 * dpr, 1.8 * dpr);
-      ctx.lineTo(-9 * dpr, 8 * dpr);
+      ctx.moveTo(23 * dpr, 0);
+      ctx.lineTo(6 * dpr, -3 * dpr);
+
+      // Right wing
+      ctx.lineTo(-2 * dpr, -19 * dpr);
+      ctx.lineTo(-9 * dpr, -20 * dpr);
+      ctx.lineTo(-7 * dpr, -3 * dpr);
+
+      // Rear fuselage and tail
+      ctx.lineTo(-17 * dpr, -4 * dpr);
+      ctx.lineTo(-23 * dpr, -10 * dpr);
+      ctx.lineTo(-26 * dpr, -9 * dpr);
+      ctx.lineTo(-22 * dpr, 0);
+      ctx.lineTo(-26 * dpr, 9 * dpr);
+      ctx.lineTo(-23 * dpr, 10 * dpr);
+      ctx.lineTo(-17 * dpr, 4 * dpr);
+
+      // Left wing
+      ctx.lineTo(-7 * dpr, 3 * dpr);
+      ctx.lineTo(-9 * dpr, 20 * dpr);
+      ctx.lineTo(-2 * dpr, 19 * dpr);
+      ctx.lineTo(6 * dpr, 3 * dpr);
       ctx.closePath();
+
       ctx.fillStyle = hasCashedOutRef.current ? '#10b981' : '#f43f5e';
       ctx.fill();
-      ctx.lineWidth = 1.2 * dpr;
-      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.strokeStyle = '#d1fae5';
       ctx.stroke();
-      ctx.restore();
+
+      // Cockpit near the nose
+      ctx.beginPath();
+      ctx.fillStyle = '#d1fae5';
+      ctx.ellipse(13 * dpr, 0, 5 * dpr, 1.8 * dpr, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore(); // the original never restored, so the transform piled up every frame
     }
   };
 
@@ -433,7 +506,7 @@ export default function Crash() {
                   onClick={() => setMode('MANUAL')}
                   disabled={autoActive || isRoundBusy}
                   className={`py-2 rounded-lg text-xs font-bold ${
-                    mode === 'MANUAL' ? 'bg-[#f59e0b] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
+                    mode === 'MANUAL' ? 'bg-[#10b981] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
                   }`}
                 >
                   Manual Bet
@@ -446,7 +519,7 @@ export default function Crash() {
                   }}
                   disabled={autoActive || isRoundBusy}
                   className={`py-2 rounded-lg text-xs font-bold ${
-                    mode === 'AUTO' ? 'bg-[#f59e0b] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
+                    mode === 'AUTO' ? 'bg-[#10b981] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
                   }`}
                 >
                   Auto Bet
@@ -457,11 +530,11 @@ export default function Crash() {
               <div>
                 <div className="flex justify-between text-xs font-semibold text-[#94a3b8] mb-1.5">
                   <span>Bet Amount (KES)</span>
-                  <span className="font-mono text-[#fbbf24] font-bold tabular-nums">
+                  <span className="font-mono text-[#34d399] font-bold tabular-nums">
                     {formatKES(betAmount)}
                   </span>
                 </div>
-                <div className="flex h-11 bg-[#070b14] border border-white/10 focus-within:border-[#f59e0b] rounded-xl overflow-hidden">
+                <div className="flex h-11 bg-[#070b14] border border-white/10 focus-within:border-[#10b981] rounded-xl overflow-hidden">
                   <input
                     type="number"
                     value={betAmount}
@@ -493,7 +566,7 @@ export default function Crash() {
                       type="button"
                       onClick={() => setBetAmount(chip)}
                       disabled={isRoundBusy || autoActive}
-                      className="py-1.5 bg-[#070b14] hover:bg-[#1d2a47] border border-white/10 rounded-lg text-[11px] font-mono font-bold text-[#fbbf24] tabular-nums"
+                      className="py-1.5 bg-[#070b14] hover:bg-[#1d2a47] border border-white/10 rounded-lg text-[11px] font-mono font-bold text-[#34d399] tabular-nums"
                     >
                       {formatKES(chip, 0)}
                     </button>
@@ -534,7 +607,7 @@ export default function Crash() {
                   </span>
                 </div>
                 <div
-                  className={`flex h-11 bg-[#070b14] border border-white/10 focus-within:border-[#f59e0b] rounded-xl overflow-hidden transition-opacity ${
+                  className={`flex h-11 bg-[#070b14] border border-white/10 focus-within:border-[#10b981] rounded-xl overflow-hidden transition-opacity ${
                     mode === 'MANUAL' && !autoCashOutEnabled ? 'opacity-50' : 'opacity-100'
                   }`}
                 >
@@ -633,7 +706,7 @@ export default function Crash() {
                       type="button"
                       onClick={startRound}
                       disabled={betAmount <= 0}
-                      className="w-full h-14 bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] hover:from-[#d97706] hover:to-[#f59e0b] text-[#070b14] font-extrabold text-sm rounded-xl shadow-lg flex items-center justify-center"
+                      className="w-full h-14 bg-gradient-to-r from-[#10b981] to-[#34d399] hover:from-[#059669] hover:to-[#10b981] text-[#070b14] font-extrabold text-sm rounded-xl shadow-lg flex items-center justify-center"
                     >
                       Place Bet ({formatKES(betAmount, 0)})
                     </button>
@@ -656,7 +729,7 @@ export default function Crash() {
                       className={`w-full h-14 font-extrabold text-sm rounded-xl shadow-lg flex items-center justify-center ${
                         autoActive
                           ? 'bg-[#f43f5e] text-white'
-                          : 'bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] text-[#070b14]'
+                          : 'bg-gradient-to-r from-[#10b981] to-[#34d399] text-[#070b14]'
                       }`}
                     >
                       {autoActive
@@ -671,7 +744,7 @@ export default function Crash() {
               <div className="pt-3 border-t border-white/10 space-y-2">
                 <div className="flex items-center justify-between text-xs text-[#94a3b8]">
                   <span className="flex items-center gap-1.5 font-bold text-white">
-                    <Users className="w-3.5 h-3.5 text-[#f59e0b]" /> Players in Round
+                    <Users className="w-3.5 h-3.5 text-[#10b981]" /> Players in Round
                   </span>
                   <span className="font-mono tabular-nums">
                     {simPlayers.length + (gameState === 'RUNNING' ? 1 : 0)}
@@ -686,7 +759,7 @@ export default function Crash() {
                       <span className="text-[#94a3b8] truncate pr-2">{p.name}</span>
                       <span
                         className={`font-mono tabular-nums shrink-0 ${
-                          p.cashedOut ? 'text-[#10b981] font-extrabold' : 'text-[#fbbf24]'
+                          p.cashedOut ? 'text-[#10b981] font-extrabold' : 'text-[#34d399]'
                         }`}
                       >
                         {p.cashedOut
@@ -711,7 +784,7 @@ export default function Crash() {
           <div className="flex-1 flex flex-col justify-between p-3.5 sm:p-6 relative min-h-[260px] sm:min-h-[420px] royal-surface">
             {/* Top History Multipliers */}
             <div className="flex items-center justify-between gap-2 z-10">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#fbbf24] shrink-0">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#34d399] shrink-0">
                 <Plane className="w-4 h-4 text-[#f43f5e]" />
                 <span>RECENT MULTIPLIERS</span>
               </div>
@@ -737,16 +810,15 @@ export default function Crash() {
 
               <div className="relative z-10 text-center select-none px-4">
                 <div
+                  ref={multTextRef}
                   className={`text-4xl sm:text-7xl font-extrabold font-mono tabular-nums tracking-tight ${
                     gameState === 'CRASHED'
                       ? 'text-[#f43f5e]'
                       : cashedMultiplier !== null
                       ? 'text-[#10b981]'
-                      : 'text-[#fbbf24]'
+                      : 'text-[#34d399]'
                   }`}
-                >
-                  {displayMultiplier.toFixed(2)}×
-                </div>
+                />
 
                 <div className="h-10 mt-2 flex items-center justify-center">
                   {gameState === 'CRASHED' && (

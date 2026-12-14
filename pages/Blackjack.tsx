@@ -203,7 +203,7 @@ export const Blackjack: React.FC = () => {
   const renderCard = (c: Card, hidden = false) => {
     if (hidden) {
       return (
-        <div className="w-20 h-28 sm:w-24 sm:h-36 rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 border-2 border-amber-500/60 shadow-xl flex items-center justify-center">
+        <div className="w-20 h-28 sm:w-24 sm:h-36 rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 border-2 border-emerald-500/60 shadow-xl flex items-center justify-center">
           <span className="text-2xl">♠</span>
         </div>
       );
@@ -244,8 +244,8 @@ export const Blackjack: React.FC = () => {
                 : formatKES(bet, 0)}
             </span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">KSh</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -303,7 +303,7 @@ export const Blackjack: React.FC = () => {
               </button>
               <button
                 onClick={() => standWithHand(playerHand, deck, lockedStake)}
-                className="py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black uppercase rounded-xl flex items-center justify-center gap-1.5 text-sm shadow-lg"
+                className="py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black uppercase rounded-xl flex items-center justify-center gap-1.5 text-sm shadow-lg"
               >
                 <Hand className="w-4 h-4" /> Stand
               </button>
@@ -312,12 +312,12 @@ export const Blackjack: React.FC = () => {
                 disabled={playerHand.length !== 2}
                 className="col-span-2 py-3 bg-[#1e2b42] hover:bg-[#283956] disabled:opacity-40 text-white font-bold uppercase rounded-xl flex items-center justify-center gap-1.5 text-xs border border-white/10"
               >
-                <ChevronsUp className="w-4 h-4 text-amber-400" /> Double Down (+{formatKES(lockedStake, 0)})
+                <ChevronsUp className="w-4 h-4 text-emerald-400" /> Double Down (+{formatKES(lockedStake, 0)})
               </button>
               {canBuyInsurance && (
                 <button
                   onClick={buyInsurance}
-                  className="col-span-2 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold uppercase rounded-xl flex items-center justify-center gap-1.5 text-xs border border-amber-500/40"
+                  className="col-span-2 py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold uppercase rounded-xl flex items-center justify-center gap-1.5 text-xs border border-emerald-500/40"
                 >
                   <ShieldAlert className="w-4 h-4" /> Buy 2:1 Insurance ({formatKES(Math.floor(lockedStake / 2), 0)})
                 </button>
@@ -328,7 +328,7 @@ export const Blackjack: React.FC = () => {
 
         {/* Table Rules */}
         <div className="bg-[#151f30] rounded-xl border border-white/10 p-3.5 text-xs text-slate-300 space-y-1.5">
-          <div className="font-bold text-amber-400 uppercase tracking-wider text-[11px]">
+          <div className="font-bold text-emerald-400 uppercase tracking-wider text-[11px]">
             VIP Table Rules
           </div>
           <div className="flex justify-between">
@@ -383,7 +383,7 @@ export const Blackjack: React.FC = () => {
                 payout > lockedStake
                   ? 'bg-emerald-950/90 border-emerald-400 text-emerald-300'
                   : payout === lockedStake
-                  ? 'bg-slate-900/90 border-amber-400 text-amber-300'
+                  ? 'bg-slate-900/90 border-emerald-400 text-emerald-300'
                   : 'bg-rose-950/90 border-rose-500/80 text-rose-200'
               }`}
             >
@@ -409,10 +409,10 @@ export const Blackjack: React.FC = () => {
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
               Your Hand
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 font-mono font-bold text-xs text-amber-300">
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 font-mono font-bold text-xs text-emerald-300">
               {pTotal}
             </span>
             {insuranceTaken && (

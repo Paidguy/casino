@@ -183,7 +183,7 @@ export const Roulette: React.FC = () => {
                 onClick={() => setSelectedChip(val)}
                 className={`aspect-square rounded-full font-mono font-black text-xs flex items-center justify-center border-2 border-dashed transition-all ${
                   selectedChip === val
-                    ? 'bg-amber-500 text-slate-950 border-white scale-110 shadow-[0_0_15px_rgba(245,158,11,0.5)]'
+                    ? 'bg-emerald-500 text-slate-950 border-white scale-110 shadow-[0_0_15px_rgba(245,158,11,0.5)]'
                     : 'bg-[#151f30] text-slate-300 border-slate-600 hover:border-slate-400'
                 }`}
               >
@@ -230,7 +230,7 @@ export const Roulette: React.FC = () => {
 
         {/* French Racetrack Call Bets */}
         <div className="bg-[#151f30]/60 rounded-xl border border-white/10 p-3 space-y-2">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
             <Compass className="w-3.5 h-3.5" /> French Racetrack Call Bets
           </div>
           <div className="grid grid-cols-2 gap-1.5">
@@ -264,7 +264,7 @@ export const Roulette: React.FC = () => {
             (Object.entries(bets) as [string, number][]).map(([spot, amt]) => (
               <div key={spot} className="flex justify-between text-xs font-mono">
                 <span className="text-slate-300 font-semibold">{spot.replace('N_', 'Straight #')}</span>
-                <span className="text-amber-400 font-bold">{formatKES(amt, 0)}</span>
+                <span className="text-emerald-400 font-bold">{formatKES(amt, 0)}</span>
               </div>
             ))
           )}
@@ -304,7 +304,7 @@ export const Roulette: React.FC = () => {
                 className="w-full h-full drop-shadow-[0_4px_15px_rgba(0,0,0,0.7)] transition-transform duration-[1400ms] ease-out"
                 style={{ transform: `rotate(${wheelAngle}deg)` }}
               >
-                <circle cx="60" cy="60" r="58" fill="#1e293b" stroke="#f59e0b" strokeWidth="3" />
+                <circle cx="60" cy="60" r="58" fill="#1e293b" stroke="#10b981" strokeWidth="3" />
                 {WHEEL_ORDER.map((num, idx) => {
                   const startAngle = (idx * 360) / 37;
                   const endAngle = ((idx + 1) * 360) / 37;
@@ -326,8 +326,8 @@ export const Roulette: React.FC = () => {
                     />
                   );
                 })}
-                <circle cx="60" cy="60" r="32" fill="#0f172a" stroke="#f59e0b" strokeWidth="2" />
-                <circle cx="60" cy="60" r="10" fill="#f59e0b" />
+                <circle cx="60" cy="60" r="32" fill="#0f172a" stroke="#10b981" strokeWidth="2" />
+                <circle cx="60" cy="60" r="10" fill="#10b981" />
               </svg>
               {/* Counter-Orbiting Ivory Ball */}
               <div
@@ -347,7 +347,7 @@ export const Roulette: React.FC = () => {
                 </div>
               </div>
               {/* Top Pointer */}
-              <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-amber-400 rotate-45 border border-slate-950" />
+              <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-emerald-400 rotate-45 border border-slate-950" />
             </div>
 
             <div>
@@ -376,7 +376,7 @@ export const Roulette: React.FC = () => {
                 key={idx}
                 className={`w-8 h-8 rounded-lg flex items-center justify-center font-mono font-bold text-xs border ${getNumColor(
                   n
-                )} ${idx === 0 ? 'ring-2 ring-amber-400 scale-105' : 'opacity-80'}`}
+                )} ${idx === 0 ? 'ring-2 ring-emerald-400 scale-105' : 'opacity-80'}`}
               >
                 {n}
               </div>
@@ -394,7 +394,7 @@ export const Roulette: React.FC = () => {
             >
               0
               {bets['N_0'] && (
-                <span className="absolute -top-1.5 -right-1.5 bg-amber-400 text-slate-950 text-[10px] font-mono font-black px-1.5 py-0.5 rounded-full border border-white">
+                <span className="absolute -top-1.5 -right-1.5 bg-emerald-400 text-slate-950 text-[10px] font-mono font-black px-1.5 py-0.5 rounded-full border border-white">
                   {bets['N_0']}
                 </span>
               )}
@@ -415,11 +415,11 @@ export const Roulette: React.FC = () => {
                       isRed
                         ? 'bg-rose-600/90 hover:bg-rose-500 border-rose-400/50 text-white'
                         : 'bg-[#1a2436] hover:bg-[#25334d] border-white/15 text-white'
-                    } ${isWinner ? 'ring-2 ring-amber-400 scale-105 z-10' : ''}`}
+                    } ${isWinner ? 'ring-2 ring-emerald-400 scale-105 z-10' : ''}`}
                   >
                     {num}
                     {bets[spot] && (
-                      <span className="absolute -top-1.5 -right-1.5 bg-amber-400 text-slate-950 text-[9px] font-mono font-black px-1.5 py-0.5 rounded-full border border-white shadow">
+                      <span className="absolute -top-1.5 -right-1.5 bg-emerald-400 text-slate-950 text-[9px] font-mono font-black px-1.5 py-0.5 rounded-full border border-white shadow">
                         {bets[spot] >= 1000 ? `${bets[spot] / 1000}k` : bets[spot]}
                       </span>
                     )}
@@ -433,7 +433,7 @@ export const Roulette: React.FC = () => {
                 >
                   2:1
                   {bets[`COL_${rem === 3 ? 3 : rem}`] && (
-                    <span className="absolute -top-1.5 -right-1.5 bg-amber-400 text-slate-950 text-[9px] font-mono font-black px-1.5 py-0.5 rounded-full">
+                    <span className="absolute -top-1.5 -right-1.5 bg-emerald-400 text-slate-950 text-[9px] font-mono font-black px-1.5 py-0.5 rounded-full">
                       {bets[`COL_${rem === 3 ? 3 : rem}`]}
                     </span>
                   )}
@@ -456,7 +456,7 @@ export const Roulette: React.FC = () => {
               >
                 {d.label}
                 {bets[d.id] && (
-                  <span className="ml-2 bg-amber-400 text-slate-950 text-[10px] font-mono font-black px-2 py-0.5 rounded-full">
+                  <span className="ml-2 bg-emerald-400 text-slate-950 text-[10px] font-mono font-black px-2 py-0.5 rounded-full">
                     {formatKES(bets[d.id], 0)}
                   </span>
                 )}
@@ -481,7 +481,7 @@ export const Roulette: React.FC = () => {
               >
                 {o.label}
                 {bets[o.id] && (
-                  <span className="ml-1.5 bg-amber-400 text-slate-950 text-[10px] font-mono font-black px-1.5 py-0.5 rounded-full">
+                  <span className="ml-1.5 bg-emerald-400 text-slate-950 text-[10px] font-mono font-black px-1.5 py-0.5 rounded-full">
                     {formatKES(bets[o.id], 0)}
                   </span>
                 )}

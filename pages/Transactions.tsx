@@ -26,8 +26,8 @@ export const Transactions: React.FC = () => {
             </div>
           </div>
           <div className="bg-[#111927] px-4 py-2.5 rounded-xl border border-white/10">
-            <div className="text-[10px] uppercase font-bold text-amber-400">Vault Balance</div>
-            <div className="text-base font-mono font-black text-amber-400">
+            <div className="text-[10px] uppercase font-bold text-emerald-400">Vault Balance</div>
+            <div className="text-base font-mono font-black text-emerald-400">
               {formatKES(state.vaultBalance, 0)}
             </div>
           </div>
@@ -54,7 +54,7 @@ export const Transactions: React.FC = () => {
                     <td className="py-3.5 px-5 font-bold text-white flex items-center gap-2">
                       {tx.type === 'DEPOSIT' && <ArrowDownLeft className="w-4 h-4 text-emerald-400" />}
                       {tx.type === 'WITHDRAW' && <ArrowUpRight className="w-4 h-4 text-rose-400" />}
-                      {tx.type.includes('VAULT') && <Lock className="w-4 h-4 text-amber-400" />}
+                      {tx.type.includes('VAULT') && <Lock className="w-4 h-4 text-emerald-400" />}
                       {(tx.type === 'BAILOUT' || tx.type === 'BONUS' || tx.type === 'RAKEBACK') && (
                         <Gift className="w-4 h-4 text-sky-400" />
                       )}

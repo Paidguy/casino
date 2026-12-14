@@ -61,8 +61,8 @@ export const Dice: React.FC = () => {
             <span>Bet Amount (KES)</span>
             <span className="font-mono text-slate-300">{formatKES(bet, 0)}</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">KSh</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -209,7 +209,7 @@ export const Dice: React.FC = () => {
             </div>
             <button
               onClick={() => setRollOver(!rollOver)}
-              className="mt-0.5 flex items-center gap-1.5 text-lg font-mono font-black text-amber-400 hover:text-amber-300"
+              className="mt-0.5 flex items-center gap-1.5 text-lg font-mono font-black text-emerald-400 hover:text-emerald-300"
             >
               {target}.00 <ArrowLeftRight className="w-4 h-4" />
             </button>
