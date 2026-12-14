@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { sound } from '../services/sound';
 import { ShieldCheck } from 'lucide-react';
 
@@ -18,7 +18,7 @@ const COLOR_MAP: Record<number, string> = {
   1.5: '#0284c7',
   2: '#10b981',
   3: '#8b5cf6',
-  5: '#f59e0b',
+  5: '#10b981',
   10: '#ec4899',
   20: '#e11d48',
   30: '#e11d48',
@@ -105,11 +105,11 @@ export const Wheel: React.FC = () => {
       <div className="w-full lg:w-[340px] bg-[#0b101b] p-5 flex flex-col gap-4 border-t lg:border-t-0 lg:border-r border-white/10 shrink-0">
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Bet Amount (₹)</span>
-            <span className="font-mono text-slate-300">₹{bet.toLocaleString('en-IN')}</span>
+            <span>Bet Amount (KES)</span>
+            <span className="font-mono text-slate-300">{formatKES(bet, 0)}</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -139,7 +139,7 @@ export const Wheel: React.FC = () => {
                 onClick={() => setBet(amt)}
                 className="py-1.5 bg-[#151f30] hover:bg-[#1e2b42] border border-white/5 rounded-lg text-[11px] font-mono font-bold text-slate-300"
               >
-                ₹{amt >= 1000 ? `${amt / 1000}k` : amt}
+                {formatKES(amt, 0)}
               </button>
             ))}
           </div>
@@ -156,7 +156,7 @@ export const Wheel: React.FC = () => {
                 onClick={() => setRisk(r)}
                 className={`py-2 rounded-lg text-xs font-bold transition-all ${
                   risk === r
-                    ? 'bg-amber-500 text-slate-950 shadow'
+                    ? 'bg-emerald-500 text-slate-950 shadow'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -203,7 +203,7 @@ export const Wheel: React.FC = () => {
                 />
                 Hit {m}×
               </span>
-              <span className="text-white">₹{Math.floor(bet * m).toLocaleString('en-IN')}</span>
+              <span className="text-white">{formatKES(Math.floor(bet * m), 0)}</span>
             </div>
           ))}
         </div>
@@ -213,9 +213,9 @@ export const Wheel: React.FC = () => {
           <button
             onClick={spin}
             disabled={spinning}
-            className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
+            className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
           >
-            {spinning ? 'Spinning Wheel...' : `Spin Wheel (₹${bet.toLocaleString('en-IN')})`}
+            {spinning ? 'Spinning Wheel...' : `Spin Wheel (${formatKES(bet, 0)})`}
           </button>
         </div>
 
@@ -230,7 +230,7 @@ export const Wheel: React.FC = () => {
       <div className="flex-1 bg-[#0d1422] p-6 sm:p-8 flex flex-col items-center justify-center relative">
         <div className="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center">
           {/* Top Pointer */}
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 w-6 h-6 bg-amber-400 rotate-45 border-2 border-slate-950 shadow-lg" />
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 w-6 h-6 bg-emerald-400 rotate-45 border-2 border-slate-950 shadow-lg" />
 
           {/* SVG Spoked Wheel */}
           <svg
@@ -238,7 +238,7 @@ export const Wheel: React.FC = () => {
             className="w-full h-full drop-shadow-[0_10px_35px_rgba(0,0,0,0.65)] transition-transform duration-[1500ms] ease-out"
             style={{ transform: `rotate(${rotation}deg)` }}
           >
-            <circle cx="120" cy="120" r="116" fill="#0f172a" stroke="#f59e0b" strokeWidth="4" />
+            <circle cx="120" cy="120" r="116" fill="#0f172a" stroke="#10b981" strokeWidth="4" />
             {segments.map((seg, i) => {
               const step = 360 / segments.length;
               const startAngle = i * step;
@@ -277,15 +277,15 @@ export const Wheel: React.FC = () => {
                 </g>
               );
             })}
-            <circle cx="120" cy="120" r="28" fill="#0b101b" stroke="#f59e0b" strokeWidth="4" />
-            <circle cx="120" cy="120" r="10" fill="#f59e0b" />
+            <circle cx="120" cy="120" r="28" fill="#0b101b" stroke="#10b981" strokeWidth="4" />
+            <circle cx="120" cy="120" r="10" fill="#10b981" />
           </svg>
         </div>
 
         {lastMult !== null && (
           <div className="mt-6 px-6 py-2.5 rounded-xl bg-[#151f30] border border-white/10 font-mono font-black text-base text-white">
             {lastMult > 0
-              ? `Won +₹${Math.floor(bet * lastMult).toLocaleString('en-IN')} (${lastMult}×)`
+              ? `Won +${formatKES(Math.floor(bet * lastMult), 0)} (${lastMult}×)`
               : '0× Segment — Try Again'}
           </div>
         )}

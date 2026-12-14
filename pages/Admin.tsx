@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { HOUSE_EDGES, GameType } from '../types';
 import { Settings, Wallet, RefreshCw, Cpu, ShieldCheck, Zap } from 'lucide-react';
 
@@ -32,7 +32,7 @@ export const Admin: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-white flex items-center gap-2">
-            <Settings className="w-6 h-6 text-amber-400" /> House Controls & Math Engine Telemetry
+            <Settings className="w-6 h-6 text-emerald-400" /> House Controls & Math Engine Telemetry
           </h1>
           <p className="text-sm text-slate-400 mt-1">
             Inspect the 100% client-side HMAC-SHA256 cryptographic engine, theoretical game RTP configuration, and test bankroll controls.
@@ -50,13 +50,13 @@ export const Admin: React.FC = () => {
           <div className="bg-[#0b101b] p-4 rounded-xl border border-white/10">
             <div className="text-xs font-semibold text-slate-400">Current Wallet Balance</div>
             <div className="text-2xl font-mono font-black text-white mt-1">
-              ₹{Math.floor(state.balance).toLocaleString('en-IN')}
+              {formatKES(state.balance, 0)}
             </div>
           </div>
           <div className="bg-[#0b101b] p-4 rounded-xl border border-white/10">
             <div className="text-xs font-semibold text-slate-400">Session Wager Volume</div>
-            <div className="text-2xl font-mono font-black text-amber-400 mt-1">
-              ₹{Math.floor(state.vipPoints).toLocaleString('en-IN')}
+            <div className="text-2xl font-mono font-black text-emerald-400 mt-1">
+              {formatKES(state.vipPoints, 0)}
             </div>
           </div>
           <div className="bg-[#0b101b] p-4 rounded-xl border border-white/10">
@@ -69,7 +69,7 @@ export const Admin: React.FC = () => {
 
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <div className="flex-1 flex bg-[#0b101b] border border-white/10 rounded-xl overflow-hidden">
-            <span className="px-4 flex items-center text-amber-400 font-mono font-bold">₹</span>
+            <span className="px-4 flex items-center text-emerald-400 font-mono font-bold">KSh</span>
             <input
               type="number"
               value={creditAmt}
@@ -81,13 +81,13 @@ export const Admin: React.FC = () => {
             onClick={addDemoFunds}
             className="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2"
           >
-            <Wallet className="w-4 h-4" /> Credit INR Balance
+            <Wallet className="w-4 h-4" /> Credit KES Balance
           </button>
           <button
             onClick={toggleTurbo}
             className={`px-5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border ${
               state.settings.instantBet
-                ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
+                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
                 : 'bg-[#151f30] border-white/10 text-slate-300'
             }`}
           >
@@ -97,7 +97,7 @@ export const Admin: React.FC = () => {
             onClick={resetDemo}
             className="px-6 py-3 bg-[#151f30] hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 border border-white/10 font-bold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2"
           >
-            <RefreshCw className="w-4 h-4" /> Reset to ₹25,000
+            <RefreshCw className="w-4 h-4" /> Reset to Ksh25,000
           </button>
         </div>
       </div>
@@ -121,7 +121,7 @@ export const Admin: React.FC = () => {
                 </div>
                 <div className="flex justify-between items-baseline">
                   <span className="text-[11px] text-slate-500">Edge:</span>
-                  <span className="text-xs font-mono text-amber-400">{(edge * 100).toFixed(2)}%</span>
+                  <span className="text-xs font-mono text-emerald-400">{(edge * 100).toFixed(2)}%</span>
                 </div>
               </div>
             );

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { sound } from '../services/sound';
 import { ShieldCheck, Sparkles } from 'lucide-react';
 
@@ -83,7 +83,7 @@ export const Coinflip: React.FC = () => {
                 onClick={() => setChoice(side)}
                 className={`py-3 rounded-xl font-black text-xs uppercase border transition-all ${
                   choice === side
-                    ? 'bg-amber-500 text-slate-950 border-white shadow'
+                    ? 'bg-emerald-500 text-slate-950 border-white shadow'
                     : 'bg-[#151f30] text-slate-300 border-white/10 hover:text-white'
                 }`}
               >
@@ -95,11 +95,11 @@ export const Coinflip: React.FC = () => {
 
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Bet Amount (₹)</span>
+            <span>Bet Amount (KES)</span>
             <span className="font-mono text-emerald-400">Next Flip: {nextMult}×</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -128,7 +128,7 @@ export const Coinflip: React.FC = () => {
 
         {/* Streak Multiplier Ladder */}
         <div className="bg-[#151f30] p-3.5 rounded-xl border border-white/10 space-y-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" /> Compounding Streak Ladder
           </div>
           <div className="grid grid-cols-5 gap-1.5">
@@ -155,13 +155,13 @@ export const Coinflip: React.FC = () => {
           <button
             onClick={flipCoin}
             disabled={flipping}
-            className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
+            className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
           >
             {flipping
               ? 'Flipping Coin...'
               : inStreakSession
               ? `Flip Again for ${nextMult}×`
-              : `Start Flip (₹${bet.toLocaleString('en-IN')})`}
+              : `Start Flip (${formatKES(bet, 0)})`}
           </button>
 
           {inStreakSession && streak > 0 && (
@@ -170,7 +170,7 @@ export const Coinflip: React.FC = () => {
               disabled={flipping}
               className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(16,185,129,0.3)] text-sm"
             >
-              Cash Out ₹{currentPayout.toLocaleString('en-IN')} ({currentMult}×)
+              Cash Out {formatKES(currentPayout, 0)} ({currentMult}×)
             </button>
           )}
         </div>
@@ -179,7 +179,7 @@ export const Coinflip: React.FC = () => {
           <span className="flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> HMAC-SHA256 Streak Engine
           </span>
-          <span className="font-mono text-amber-400">Streak: {streak}</span>
+          <span className="font-mono text-emerald-400">Streak: {streak}</span>
         </div>
       </div>
 
@@ -190,7 +190,7 @@ export const Coinflip: React.FC = () => {
             flipping ? 'rotate-y-180 scale-110 animate-spin' : ''
           } ${
             outcome === 'HEADS'
-              ? 'bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 border-amber-200 text-slate-950'
+              ? 'bg-gradient-to-br from-emerald-300 via-emerald-500 to-emerald-700 border-emerald-200 text-slate-950'
               : 'bg-gradient-to-br from-slate-200 via-slate-400 to-slate-600 border-white text-slate-950'
           }`}
         >
@@ -200,9 +200,9 @@ export const Coinflip: React.FC = () => {
 
         <div className="text-center">
           <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Selected: <span className="text-amber-400">{choice}</span> · Next Flip Pays:{' '}
+            Selected: <span className="text-emerald-400">{choice}</span> · Next Flip Pays:{' '}
             <span className="text-emerald-400 font-mono">
-              ₹{Math.floor((inStreakSession ? lockedStake : bet) * nextMult).toLocaleString('en-IN')} ({nextMult}×)
+              {formatKES(Math.floor((inStreakSession ? lockedStake : bet) * nextMult), 0)} ({nextMult}×)
             </span>
           </div>
         </div>

@@ -1,36 +1,40 @@
 import React, { useState, useEffect } from 'react';
-import { engine, formatINR } from '../services/engine';
+import { engine, formatKES } from '../services/engine';
 import { audio } from '../services/audio';
 import { Send } from 'lucide-react';
 
 const USERS = [
-  'Vikram_Mumbai',
-  'Rohan_Bengaluru',
-  'Aarav_Delhi',
-  'Karan_Hyderabad',
-  'Kabir_Pune',
-  'Aditya_Jaipur',
-  'Rohit_Indore',
-  'Suresh_Surat',
-  'Deepak_Chennai',
+  'Mwangi',
+  'Oscar',
+  'AAlbert',
+  'Kariuki',
+  'Ezekiel',
+  'Mombasa Raha',
+  'Ronald',
+  'Sue',
+  'David',
 ];
 
 const GAMES = [
   'Aviator Crash',
-  'Gold Mines',
+  'Emerald Mines',
   'Plinko 1000x',
   'European Roulette',
-  'Teen Patti Poker',
-  'Andar Bahar',
-  'Kalyan Matka',
+  'Blackjack',
+  'Baccarat',
+  'Slots',
+  'Dice',
+  'Keno',
+  'Coinflip',
+  'Wheel',
 ];
 
 const SAMPLE_MESSAGES = [
-  'Just cashed out Aviator at 18.5x for ₹45,000!',
-  'Gold Mines 3-bomb setup is hitting cleanly today.',
-  'Instant UPI withdrawal arrived in my HDFC account in 30 seconds.',
-  'Hit Three of a Kind in Teen Patti for a 5x bonus payout!',
-  'Andar Bahar matched on the 3rd card, smooth double up.',
+  'Just cashed out Aviator at 18.5x for Kes45,000!',
+  'Emerald Mines 3-bomb setup is hitting cleanly today.',
+  'Wallet credit received successfully.',
+  'Hit Three of a Kind in Three-Card Poker for a 5x bonus payout!',
+  'Kanare matched on the 3rd card, smooth double up.',
   'Plinko 16-row High Risk just dropped into the 130x bucket!',
 ];
 
@@ -141,7 +145,7 @@ export const LiveFeed: React.FC = () => {
           type="button"
           onClick={() => setTab('BETS')}
           className={`py-1.5 text-xs font-bold rounded-lg whitespace-nowrap ${
-            tab === 'BETS' ? 'bg-[#f59e0b] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
+            tab === 'BETS' ? 'bg-[#10b981] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
           }`}
         >
           Live Bets
@@ -150,7 +154,7 @@ export const LiveFeed: React.FC = () => {
           type="button"
           onClick={() => setTab('CHAT')}
           className={`py-1.5 text-xs font-bold rounded-lg whitespace-nowrap ${
-            tab === 'CHAT' ? 'bg-[#f59e0b] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
+            tab === 'CHAT' ? 'bg-[#10b981] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
           }`}
         >
           VIP Chat ({messages.length})
@@ -164,21 +168,21 @@ export const LiveFeed: React.FC = () => {
               key={item.id}
               className={`flex items-center justify-between px-3 py-2 rounded-xl border text-xs ${
                 item.isSelf
-                  ? 'bg-[#131c31] border-[#f59e0b]/60'
+                  ? 'bg-[#131c31] border-[#10b981]/60'
                   : 'bg-[#131c31]/80 border-white/10'
               }`}
             >
               <div className="min-w-0">
                 <div className="font-bold text-white truncate">{item.game}</div>
-                <div className={`text-[11px] truncate ${item.isSelf ? 'text-[#fbbf24] font-bold' : 'text-[#94a3b8]'}`}>
+                <div className={`text-[11px] truncate ${item.isSelf ? 'text-[#34d399] font-bold' : 'text-[#94a3b8]'}`}>
                   {item.user}
                 </div>
               </div>
               <div className="text-right font-mono tabular-nums shrink-0">
                 <div className={item.won ? 'text-[#10b981] font-extrabold' : 'text-[#64748b]'}>
-                  {item.won ? `+${formatINR(item.payout, 0)}` : `-${formatINR(item.wager, 0)}`}
+                  {item.won ? `+${formatKES(item.payout, 0)}` : `-${formatKES(item.wager, 0)}`}
                 </div>
-                <div className="text-[11px] text-[#fbbf24]">{item.mult.toFixed(2)}×</div>
+                <div className="text-[11px] text-[#34d399]">{item.mult.toFixed(2)}×</div>
               </div>
             </div>
           ))
@@ -189,12 +193,12 @@ export const LiveFeed: React.FC = () => {
                 key={msg.id}
                 className={`p-2.5 rounded-xl border text-xs ${
                   msg.isSelf
-                    ? 'bg-[#131c31] border-[#f59e0b]/50'
+                    ? 'bg-[#131c31] border-[#10b981]/50'
                     : 'bg-[#131c31]/80 border-white/10'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className={`font-bold ${msg.isSelf ? 'text-[#fbbf24]' : 'text-white'}`}>
+                  <span className={`font-bold ${msg.isSelf ? 'text-[#34d399]' : 'text-white'}`}>
                     {msg.user}
                   </span>
                   <span className="text-[10px] text-[#64748b]">{msg.time}</span>
@@ -214,7 +218,7 @@ export const LiveFeed: React.FC = () => {
                 key={reaction}
                 type="button"
                 onClick={() => postMessage(reaction)}
-                className="px-2.5 py-1 rounded-lg bg-[#131c31] hover:bg-[#1d2a47] border border-white/10 text-[11px] font-bold text-[#fbbf24] whitespace-nowrap shrink-0"
+                className="px-2.5 py-1 rounded-lg bg-[#131c31] hover:bg-[#1d2a47] border border-white/10 text-[11px] font-bold text-[#34d399] whitespace-nowrap shrink-0"
               >
                 {reaction}
               </button>
@@ -226,11 +230,11 @@ export const LiveFeed: React.FC = () => {
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Write a message to chat..."
-              className="flex-1 bg-[#131c31] border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#f59e0b]"
+              className="flex-1 bg-[#131c31] border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#10b981]"
             />
             <button
               type="submit"
-              className="px-3 py-2 bg-[#f59e0b] hover:bg-[#fbbf24] text-[#070b14] rounded-xl flex items-center justify-center"
+              className="px-3 py-2 bg-[#10b981] hover:bg-[#34d399] text-[#070b14] rounded-xl flex items-center justify-center"
             >
               <Send className="w-3.5 h-3.5" />
             </button>

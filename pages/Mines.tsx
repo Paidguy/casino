@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { RefreshCw, ShieldCheck, Sparkles, Eye, Zap, CheckSquare } from 'lucide-react';
 import { sound } from '../services/sound';
 
@@ -7,16 +7,16 @@ const GoldGemSVG = () => (
   <svg viewBox="0 0 64 64" className="w-9 h-9 sm:w-11 sm:h-11 drop-shadow-[0_4px_12px_rgba(245,158,11,0.55)]">
     <defs>
       <linearGradient id="goldTop" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#fef08a" />
-        <stop offset="50%" stopColor="#f59e0b" />
+        <stop offset="0%" stopColor="#d1fae5" />
+        <stop offset="50%" stopColor="#10b981" />
         <stop offset="100%" stopColor="#b45309" />
       </linearGradient>
       <linearGradient id="goldLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#fde047" />
-        <stop offset="100%" stopColor="#d97706" />
+        <stop offset="0%" stopColor="#a3e635" />
+        <stop offset="100%" stopColor="#059669" />
       </linearGradient>
       <linearGradient id="goldRight" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#f59e0b" />
+        <stop offset="0%" stopColor="#10b981" />
         <stop offset="100%" stopColor="#78350f" />
       </linearGradient>
     </defs>
@@ -153,14 +153,14 @@ export const Mines: React.FC = () => {
       sound.lose();
       setExplodedIdx(hitBomb);
       setGameState('EXPLODED');
-      gameEngine.settleDeductedBet('Gold Mines', bet, 0, `Auto Hit Mine at Tile #${hitBomb + 1}`);
+      gameEngine.settleDeductedBet('Emerald Mines', bet, 0, `Auto Hit Mine at Tile #${hitBomb + 1}`);
     } else {
       const mult = getMultiplier(mineCount, validPattern.length);
       setCurrentMultiplier(mult);
       sound.win();
       setExplodedIdx(null);
       setGameState('WON');
-      gameEngine.settleDeductedBet('Gold Mines', bet, mult, `Auto Cleared ${validPattern.length} Gems (${mult}×)`);
+      gameEngine.settleDeductedBet('Emerald Mines', bet, mult, `Auto Cleared ${validPattern.length} Gems (${mult}×)`);
     }
   };
 
@@ -179,7 +179,7 @@ export const Mines: React.FC = () => {
       sound.lose();
       setExplodedIdx(idx);
       setGameState('EXPLODED');
-      gameEngine.settleDeductedBet('Gold Mines', lockedStake, 0, `Hit Mine on Tile #${idx + 1}`);
+      gameEngine.settleDeductedBet('Emerald Mines', lockedStake, 0, `Hit Mine on Tile #${idx + 1}`);
     } else {
       const count = newRevealed.filter(Boolean).length;
       sound.gem(count);
@@ -189,7 +189,7 @@ export const Mines: React.FC = () => {
       if (count === 25 - mineCount) {
         sound.win();
         setGameState('WON');
-        gameEngine.settleDeductedBet('Gold Mines', lockedStake, nextMult, `Cleared Full Board (${nextMult}×)`);
+        gameEngine.settleDeductedBet('Emerald Mines', lockedStake, nextMult, `Cleared Full Board (${nextMult}×)`);
       }
     }
   };
@@ -210,7 +210,7 @@ export const Mines: React.FC = () => {
 
     sound.win();
     setGameState('WON');
-    gameEngine.settleDeductedBet('Gold Mines', lockedStake, currentMultiplier, `Cashed Out ${revealedCount} Gems (${currentMultiplier}×)`);
+    gameEngine.settleDeductedBet('Emerald Mines', lockedStake, currentMultiplier, `Cashed Out ${revealedCount} Gems (${currentMultiplier}×)`);
   };
 
   const revealedCount = revealed.filter(Boolean).length;
@@ -269,11 +269,11 @@ export const Mines: React.FC = () => {
         {/* Bet Amount */}
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Bet Amount (₹)</span>
-            <span className="font-mono text-slate-300">₹{bet.toLocaleString('en-IN')}</span>
+            <span>Bet Amount (KES)</span>
+            <span className="font-mono text-slate-300">{formatKES(bet, 0)}</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden transition-colors">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden transition-colors">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">Ksh</div>
             <input
               type="number"
               value={bet}
@@ -306,7 +306,7 @@ export const Mines: React.FC = () => {
                 onClick={() => setBet(amt)}
                 className="py-1.5 bg-[#151f30] hover:bg-[#1e2b42] border border-white/5 rounded-lg text-[11px] font-mono font-bold text-slate-300 disabled:opacity-40 transition-colors"
               >
-                ₹{amt >= 1000 ? `${amt / 1000}k` : amt}
+                {formatKES(amt, 0)}
               </button>
             ))}
           </div>
@@ -318,7 +318,7 @@ export const Mines: React.FC = () => {
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
                 <span>Mines Count</span>
-                <span className="text-amber-400 font-mono font-bold">{25 - mineCount} Gold Gems</span>
+                <span className="text-emerald-400 font-mono font-bold">{25 - mineCount} Emerald Gems</span>
               </div>
               <select
                 value={mineCount}
@@ -327,7 +327,7 @@ export const Mines: React.FC = () => {
                   setMineCount(nextMines);
                   setAutoPattern((prev) => prev.slice(0, Math.max(1, 25 - nextMines)));
                 }}
-                className="w-full bg-[#151f30] border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-bold text-sm focus:outline-none focus:border-amber-500/60"
+                className="w-full bg-[#151f30] border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-bold text-sm focus:outline-none focus:border-emerald-500/60"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 24].map((n) => (
                   <option key={n} value={n}>
@@ -345,7 +345,7 @@ export const Mines: React.FC = () => {
                     }}
                     className={`py-1.5 rounded-lg text-xs font-mono font-bold border transition-all ${
                       mineCount === preset
-                        ? 'bg-amber-500/20 border-amber-500/60 text-amber-300'
+                        ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-300'
                         : 'bg-[#151f30] border-white/5 text-slate-400 hover:text-white'
                     }`}
                   >
@@ -359,10 +359,10 @@ export const Mines: React.FC = () => {
               <div className="bg-[#151f30] p-3.5 rounded-xl border border-white/10 space-y-2.5">
                 <div className="flex justify-between text-xs font-semibold text-slate-400">
                   <span className="flex items-center gap-1 text-white">
-                    <CheckSquare className="w-3.5 h-3.5 text-amber-400" /> {autoPattern.length} Pattern Tiles
+                    <CheckSquare className="w-3.5 h-3.5 text-emerald-400" /> {autoPattern.length} Pattern Tiles
                   </span>
                   <span className="text-emerald-400 font-mono font-bold">
-                    {autoTargetMult}× (₹{Math.floor(bet * autoTargetMult).toLocaleString('en-IN')})
+                    {autoTargetMult}× ({formatKES(Math.floor(bet * autoTargetMult), 0)})
                   </span>
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -393,7 +393,7 @@ export const Mines: React.FC = () => {
               </div>
               <div className="bg-[#151f30] p-3 rounded-xl border border-white/10">
                 <div className="text-[10px] text-slate-400 uppercase font-bold">Next Tile</div>
-                <div className="text-base font-mono font-bold text-amber-400 mt-0.5">
+                <div className="text-base font-mono font-bold text-emerald-400 mt-0.5">
                   {nextMultiplier.toFixed(2)}×
                 </div>
               </div>
@@ -403,11 +403,11 @@ export const Mines: React.FC = () => {
               <div className="flex justify-between text-xs text-slate-400 font-semibold mb-1">
                 <span>Current Payout ({currentMultiplier.toFixed(2)}×)</span>
                 <span className="text-emerald-400 font-mono font-bold">
-                  +₹{Math.max(0, currentPayout - lockedStake).toLocaleString('en-IN')}
+                  +{formatKES(Math.max(0, currentPayout - lockedStake), 0)}
                 </span>
               </div>
               <div className="text-xl font-mono font-black text-white">
-                ₹{currentPayout.toLocaleString('en-IN')}
+                {formatKES(currentPayout, 0)}
               </div>
             </div>
 
@@ -428,14 +428,14 @@ export const Mines: React.FC = () => {
                 onClick={runAutoRound}
                 className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(16,185,129,0.3)] active:scale-[0.99] text-sm flex items-center justify-center gap-2"
               >
-                <Zap className="w-4 h-4" /> Auto Reveal {autoPattern.length} Tiles (₹{bet.toLocaleString('en-IN')})
+                <Zap className="w-4 h-4" /> Auto Reveal {autoPattern.length} Tiles ({formatKES(bet, 0)})
               </button>
             ) : (
               <button
                 onClick={startGame}
-                className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
+                className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
               >
-                Start Round (₹{bet.toLocaleString('en-IN')})
+                Start Round ({formatKES(bet, 0)})
               </button>
             )
           ) : (
@@ -446,7 +446,7 @@ export const Mines: React.FC = () => {
             >
               {revealedCount === 0
                 ? 'Select a Tile to Start'
-                : `Cash Out ₹${currentPayout.toLocaleString('en-IN')} (${currentMultiplier.toFixed(2)}×)`}
+                : `Cash Out ${formatKES(currentPayout, 0)} (${currentMultiplier.toFixed(2)}×)`}
             </button>
           )}
         </div>
@@ -465,8 +465,8 @@ export const Mines: React.FC = () => {
         {/* Top Multiplier Step Ladder */}
         <div className="w-full max-w-[480px] mb-4">
           <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold mb-2 px-1">
-            <span className="flex items-center gap-1.5 text-amber-400 font-bold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" /> Gold Mines Multiplier Ladder
+            <span className="flex items-center gap-1.5 text-emerald-400 font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" /> Emerald Mines Multiplier Ladder
             </span>
             <span className="font-mono text-slate-400">
               {mineCount} {mineCount === 1 ? 'Mine' : 'Mines'} · {25 - mineCount} Gems
@@ -483,7 +483,7 @@ export const Mines: React.FC = () => {
                     isCurrent
                       ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.25)]'
                       : isNext
-                      ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
+                      ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
                       : 'bg-[#151f30]/90 border-white/10 text-slate-400'
                   }`}
                 >
@@ -513,13 +513,13 @@ export const Mines: React.FC = () => {
                   'bg-rose-950/90 border-2 border-rose-500 shadow-[0_0_25px_rgba(244,63,94,0.45)] scale-[0.98]';
               } else {
                 tileStyle =
-                  'bg-[#0f2922] border-2 border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.25)] scale-[0.98]';
+                  'bg-[#0f2922] border-2 border-emerald-400/80 shadow-[0_0_20px_rgba(245,158,11,0.25)] scale-[0.98]';
               }
             } else if (showUnrevealed) {
               tileStyle = 'bg-[#111927] border border-white/5 opacity-45 scale-95 cursor-default';
             } else if (isAutoSelected) {
               tileStyle =
-                'bg-[#1e324a] border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer';
+                'bg-[#1e324a] border-2 border-emerald-400 shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer';
             }
 
             return (
@@ -532,7 +532,7 @@ export const Mines: React.FC = () => {
                 {!isRevealed && !showUnrevealed && (
                   <div
                     className={`w-2.5 h-2.5 rounded-full ${
-                      isAutoSelected ? 'bg-amber-400 scale-125' : 'bg-white/10'
+                      isAutoSelected ? 'bg-emerald-400 scale-125' : 'bg-white/10'
                     }`}
                   />
                 )}
@@ -555,8 +555,8 @@ export const Mines: React.FC = () => {
                 <div className="text-4xl font-mono font-black text-white mb-1">
                   {currentMultiplier.toFixed(2)}×
                 </div>
-                <div className="text-lg font-mono font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-1">
-                  +₹{currentPayout.toLocaleString('en-IN')}
+                <div className="text-lg font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-4 py-1">
+                  +{formatKES(currentPayout, 0)}
                 </div>
               </div>
             </div>

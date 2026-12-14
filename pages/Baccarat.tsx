@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { sound } from '../services/sound';
 import { ShieldCheck } from 'lucide-react';
 
@@ -195,7 +195,7 @@ export const Baccarat: React.FC = () => {
                 }`}
               >
                 <div className="text-xs font-black uppercase">{opt.label}</div>
-                <div className="text-xs font-mono font-bold text-amber-400 mt-0.5">{opt.sub}</div>
+                <div className="text-xs font-mono font-bold text-emerald-400 mt-0.5">{opt.sub}</div>
               </button>
             ))}
           </div>
@@ -204,11 +204,11 @@ export const Baccarat: React.FC = () => {
         {/* Bet Amount */}
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Main Bet (₹)</span>
-            <span className="font-mono text-slate-300">₹{bet.toLocaleString('en-IN')}</span>
+            <span>Main Bet (KES)</span>
+            <span className="font-mono text-slate-300">{formatKES(bet, 0)}</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -249,7 +249,7 @@ export const Baccarat: React.FC = () => {
                 onClick={() => setPairSideBet(p.id as any)}
                 className={`py-2 rounded-lg text-xs font-bold border transition-all ${
                   pairSideBet === p.id
-                    ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                     : 'bg-[#151f30] border-white/10 text-slate-400 hover:text-white'
                 }`}
               >
@@ -264,11 +264,11 @@ export const Baccarat: React.FC = () => {
           <button
             onClick={dealHand}
             disabled={dealing}
-            className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
+            className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
           >
             {dealing
               ? 'Dealing Punto Banco...'
-              : `Deal ${selection} (₹${totalWager.toLocaleString('en-IN')})`}
+              : `Deal ${selection} (${formatKES(totalWager, 0)})`}
           </button>
         </div>
 
@@ -349,7 +349,7 @@ export const Baccarat: React.FC = () => {
                 lastResult.payout > totalWager
                   ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                   : lastResult.payout === bet
-                  ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                   : 'bg-white/5 border-white/10 text-slate-300'
               }`}
             >
@@ -358,7 +358,7 @@ export const Baccarat: React.FC = () => {
               </span>
               <span className="font-mono font-bold text-white">
                 {lastResult.payout > 0
-                  ? `Payout: ₹${lastResult.payout.toLocaleString('en-IN')}`
+                  ? `Payout: ${formatKES(lastResult.payout, 0)}`
                   : 'No Return'}
               </span>
             </div>

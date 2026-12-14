@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Layout } from '../components/Layout';
 import { Link } from 'react-router-dom';
 import { audio } from '../services/audio';
-import { engine, formatINR, LIVE_BAZAR_MARKETS } from '../services/engine';
+import { engine, formatKES, LIVE_BAZAR_MARKETS } from '../services/engine';
 import { Leaderboard } from '../components/Leaderboard';
 import { GameArtwork } from '../components/GameArtwork';
 import { GameType } from '../types';
@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   BarChart2,
   QrCode,
-  Gift,
   Flame,
   Crown,
 } from 'lucide-react';
@@ -20,7 +19,7 @@ interface GameCatalogItem {
   id: string;
   title: string;
   to: string;
-  category: 'ORIGINALS' | 'INDIAN' | 'TABLE' | 'JACKPOT';
+  category: 'ORIGINALS' | 'SPECIALTY' | 'TABLE' | 'JACKPOT';
   rtp: string;
   maxWin: string;
   desc: string;
@@ -42,14 +41,13 @@ const GAMES_CATALOG: GameCatalogItem[] = [
   },
   {
     id: 'mines',
-    title: 'Gold Mines',
+    title: 'Emerald Mines',
     to: '/mines',
     category: 'ORIGINALS',
     rtp: '99.0% RTP',
     maxWin: '24-Mine Grid',
-    desc: 'Uncover 24K gold bars across a 5×5 vault grid',
+    desc: 'Uncover emerald gems across a 5×5 vault grid',
     playersOnline: 418,
-    featured: true,
   },
   {
     id: 'plinko',
@@ -58,49 +56,48 @@ const GAMES_CATALOG: GameCatalogItem[] = [
     category: 'ORIGINALS',
     rtp: '99.0% RTP',
     maxWin: '1,000× Max',
-    desc: 'Drop golden balls down the 16-row pyramid',
+    desc: 'Drop emerald balls down the 16-row pyramid',
     playersOnline: 389,
-    featured: true,
   },
   {
     id: 'roulette',
-    title: 'European Roulette',
+    title: 'Roulette',
     to: '/roulette',
     category: 'ORIGINALS',
     rtp: '97.3% RTP',
     maxWin: '36× Straight',
-    desc: 'Single-zero European wheel & full table layout',
+    desc: 'Classic single-zero roulette wheel and full betting table.',
     playersOnline: 315,
     featured: true,
   },
   {
     id: 'matka',
-    title: 'Kalyan Matka',
+    title: 'Number Draw',
     to: '/matka',
-    category: 'INDIAN',
+    category: 'SPECIALTY',
     rtp: '95.0% RTP',
     maxWin: '600× Max',
-    desc: 'Single Digit (9.5×), Double Digit (95×) & 3-Card Combos',
+    desc: 'Pick a single number, a two-digit pair, or a three-card combination.',
     playersOnline: 530,
   },
   {
     id: 'teenpatti',
-    title: 'Teen Patti Poker',
+    title: 'Three-Card Poker',
     to: '/teenpatti',
-    category: 'INDIAN',
+    category: 'SPECIALTY',
     rtp: '97.5% RTP',
     maxWin: '5× Trail Bonus',
-    desc: '3-card Indian poker — play Seen or Blind against the Dealer',
+    desc: 'Compare your three-card hand against the dealer. Choose Seen or Blind play.',
     playersOnline: 476,
   },
   {
     id: 'andarbahar',
-    title: 'Andar Bahar',
+    title: 'Inside or Outside',
     to: '/andarbahar',
-    category: 'INDIAN',
+    category: 'SPECIALTY',
     rtp: '98.0% RTP',
     maxWin: '3.5× Fast Match',
-    desc: 'Classic Indian Inside vs Outside card matching table',
+    desc: 'Predict whether a card matching the target rank appears in the Inside or Outside pile.',
     playersOnline: 364,
   },
   {
@@ -167,7 +164,7 @@ const GAMES_CATALOG: GameCatalogItem[] = [
     id: 'coinflip',
     title: 'Coin Flip',
     to: '/coinflip',
-    category: 'INDIAN',
+    category: 'ORIGINALS',
     rtp: '98.0% RTP',
     maxWin: 'Unlimited Streak',
     desc: 'Heads or Tails double-or-nothing multiplier chain',
@@ -177,7 +174,7 @@ const GAMES_CATALOG: GameCatalogItem[] = [
 
 export default function Lobby() {
   const [session, setSession] = useState(engine.getSession());
-  const [filter, setFilter] = useState<'ALL' | 'ORIGINALS' | 'INDIAN' | 'TABLE' | 'JACKPOT'>('ALL');
+  const [filter, setFilter] = useState<'ALL' | 'ORIGINALS' | 'SPECIALTY' | 'TABLE' | 'JACKPOT'>('ALL');
   const [search, setSearch] = useState('');
   const [topupNotice, setTopupNotice] = useState<string | null>(null);
   const [jackpotPool, setJackpotPool] = useState<number>(4892450);
@@ -227,25 +224,20 @@ export default function Lobby() {
     topupTimerRef.current = setTimeout(() => setTopupNotice(null), 4000);
   };
 
-  const handleQuickUpiDeposit = () => {
-    const utr = engine.deposit(5000, 'Instant UPI Quick Credit');
+  const handleQuickCredit = () => {
+    const reference = engine.deposit(100, 'Quick Wallet Credit');
     audio.playWin();
-    showNotice(`+₹5,000 credited via Instant UPI · Ref #${utr}`);
-  };
+    showNotice(`${formatKES(100, 0)} added to your virtual wallet · Ref #${reference}`);
+};
 
-  const handleClaimBonus = () => {
-    const amounts = [1000, 2500, 5000];
-    const bonus = amounts[Math.floor(Math.random() * amounts.length)];
-    const utr = engine.deposit(bonus, 'Daily VIP Bonus Reward');
-    audio.playWin();
-    showNotice(`Daily Bonus Claimed! +${formatINR(bonus, 0)} added to Wallet · #${utr}`);
-  };
+
 
   const handleQuickMatkaPlay = () => {
     if (drawingQuickMatka) return;
     const stake = 500;
     if (engine.getSession().balance < stake) {
-      engine.reloadBalance(10000);
+      showNotice('Not enough demo credits. Add KSh 100 Quick Credit to continue.');
+      return;
     }
     setDrawingQuickMatka(true);
     setQuickMatkaResult(null);
@@ -286,7 +278,7 @@ export default function Lobby() {
       <div className="space-y-6 sm:space-y-8">
         {/* Hero Split Section */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <div className="lg:col-span-8 royal-surface border border-[#f59e0b]/35 rounded-2xl p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden shadow-2xl">
+          <div className="lg:col-span-8 royal-surface border border-[#10b981]/35 rounded-2xl p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden shadow-2xl">
             {/* Bespoke Casino & Jet Backdrop Illustration */}
             <svg
               viewBox="0 0 540 320"
@@ -295,24 +287,24 @@ export default function Lobby() {
             >
               <defs>
                 <radialGradient id="heroGlow" cx="70%" cy="45%" r="55%">
-                  <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.45" />
+                  <stop offset="0%" stopColor="#10b981" stopOpacity="0.45" />
                   <stop offset="55%" stopColor="#e11d48" stopOpacity="0.2" />
                   <stop offset="100%" stopColor="#070b14" stopOpacity="0" />
                 </radialGradient>
               </defs>
               <rect width="540" height="320" fill="url(#heroGlow)" />
-              <circle cx="395" cy="165" r="115" stroke="#f59e0b" strokeWidth="2.5" strokeDasharray="10 6" />
+              <circle cx="395" cy="165" r="115" stroke="#10b981" strokeWidth="2.5" strokeDasharray="10 6" />
               <circle cx="395" cy="165" r="82" stroke="#10b981" strokeWidth="1.8" />
-              <circle cx="395" cy="165" r="46" fill="#0d1322" stroke="#fbbf24" strokeWidth="2" />
+              <circle cx="395" cy="165" r="46" fill="#0d1322" stroke="#34d399" strokeWidth="2" />
               <g transform="translate(325, 78) rotate(-15)">
-                <rect width="62" height="88" rx="9" fill="#131c31" stroke="#fbbf24" strokeWidth="2.2" />
+                <rect width="62" height="88" rx="9" fill="#131c31" stroke="#34d399" strokeWidth="2.2" />
                 <text x="12" y="26" fill="#f43f5e" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="16">
                   A♥
                 </text>
               </g>
               <g transform="translate(372, 68) rotate(6)">
                 <rect width="62" height="88" rx="9" fill="#131c31" stroke="#10b981" strokeWidth="2.2" />
-                <text x="12" y="26" fill="#fbbf24" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="16">
+                <text x="12" y="26" fill="#34d399" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="16">
                   A♠
                 </text>
               </g>
@@ -322,17 +314,17 @@ export default function Lobby() {
                 strokeWidth="5"
                 strokeLinecap="round"
               />
-              <circle cx="505" cy="32" r="9" fill="#fbbf24" />
+              <circle cx="505" cy="32" r="9" fill="#34d399" />
             </svg>
 
             <div className="space-y-3.5 max-w-xl relative z-10">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#fbbf24]">
-                <span>Premier Indian Online Casino</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#34d399]">
+                <span>Premier Online Casino</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#10b981]">Instant UPI & IMPS</span>
+                <span className="text-[#10b981]">KES Virtual Wallet</span>
                 <span aria-hidden="true">·</span>
                 <span className="text-white/85 font-mono tabular-nums">
-                  Live Jackpot Pool: {formatINR(jackpotPool, 0)}
+                  Live Jackpot Pool: {formatKES(jackpotPool, 0)}
                 </span>
               </div>
 
@@ -340,11 +332,11 @@ export default function Lobby() {
                 className="text-2xl sm:text-4xl font-extrabold font-display text-white tracking-tight leading-tight"
                 style={{ textWrap: 'balance' } as React.CSSProperties}
               >
-                Modern Casino Originals & Live Indian Classics
+                Modern Casino Games & Originals
               </h1>
 
               <p className="text-xs sm:text-sm text-[#cbd5e1] leading-relaxed">
-                Play provably fair high-multiplier originals and classic Indian table games with instant INR settlement. Fly Aviator Crash up to 10,000×, uncover 24K Gold Mines, or play Teen Patti, Andar Bahar, and Kalyan Matka.
+                Play exciting casino games and high-multiplier originals. Play Aviator Crash, uncover hidden rewards in Mines, and enjoy a growing collection of classic casino experiences.
               </p>
             </div>
 
@@ -352,32 +344,24 @@ export default function Lobby() {
               <Link
                 to="/crash"
                 onClick={() => audio.playClick()}
-                className="px-4 sm:px-5 py-2.5 bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] hover:from-[#d97706] hover:to-[#f59e0b] text-[#070b14] font-extrabold text-xs sm:text-sm rounded-xl shadow-lg whitespace-nowrap"
+                className="px-4 sm:px-5 py-2.5 bg-gradient-to-r from-[#10b981] to-[#34d399] hover:from-[#059669] hover:to-[#10b981] text-[#070b14] font-extrabold text-xs sm:text-sm rounded-xl shadow-lg whitespace-nowrap"
               >
                 Play Aviator Crash
               </Link>
               <Link
-                to="/teenpatti"
+                to="/roulette"
                 onClick={() => audio.playClick()}
                 className="px-4 sm:px-5 py-2.5 bg-[#064e3b] hover:bg-[#065f46] border border-[#10b981]/50 text-[#10b981] font-bold text-xs sm:text-sm rounded-xl whitespace-nowrap"
               >
-                Teen Patti Poker
+                Roulette
               </Link>
               <button
                 type="button"
-                onClick={handleClaimBonus}
-                className="px-3.5 sm:px-4 py-2.5 bg-[#131c31] hover:bg-[#1d2a47] border border-[#f59e0b]/40 text-[#fbbf24] font-bold text-xs sm:text-sm rounded-xl flex items-center gap-1.5 whitespace-nowrap"
-              >
-                <Gift className="w-4 h-4 text-[#f43f5e]" />
-                <span>Claim Daily Bonus</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleQuickUpiDeposit}
+                onClick={handleQuickCredit}
                 className="px-3 py-2.5 text-xs font-bold text-[#94a3b8] hover:text-white flex items-center gap-1.5 whitespace-nowrap"
               >
-                <QrCode className="w-4 h-4 text-[#f59e0b]" />
-                <span>+₹5,000 Quick UPI</span>
+                <QrCode className="w-4 h-4 text-[#10b981]" />
+                <span>+KSh 100 Quick Credit</span>
               </button>
             </div>
 
@@ -393,14 +377,14 @@ export default function Lobby() {
             <div>
               <div className="flex items-center justify-between text-xs mb-2">
                 <span className="font-bold text-white flex items-center gap-1.5">
-                  <Crown className="w-4 h-4 text-[#fbbf24]" />
+                  <Crown className="w-4 h-4 text-[#34d399]" />
                   <span>{session.username}</span>
                 </span>
-                <span className="text-[#fbbf24] font-bold">VIP {vip.name}</span>
+                <span className="text-[#34d399] font-bold">VIP {vip.name}</span>
               </div>
               <div className="w-full h-2.5 bg-[#131c31] rounded-full overflow-hidden mb-2">
                 <div
-                  className="h-full bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] transition-all duration-300"
+                  className="h-full bg-gradient-to-r from-[#10b981] to-[#34d399] transition-all duration-300"
                   style={{ width: `${Math.min(100, Math.max(6, vip.progress))}%` }}
                 />
               </div>
@@ -414,7 +398,7 @@ export default function Lobby() {
               <div>
                 <div className="text-[11px] text-[#94a3b8]">Total Wagered</div>
                 <div className="text-sm font-extrabold font-mono text-white tabular-nums mt-0.5">
-                  {formatINR(session.totalWagered)}
+                  {formatKES(session.totalWagered)}
                 </div>
               </div>
               <div>
@@ -425,16 +409,16 @@ export default function Lobby() {
                   }`}
                 >
                   {netProfit >= 0 ? '+' : ''}
-                  {formatINR(netProfit)}
+                  {formatKES(netProfit)}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-white/10">
-              <div className="text-xs text-[#94a3b8]">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-white/10">
+              <div className="min-w-0 flex-1 text-xs text-[#94a3b8]">
                 Available Rakeback:{' '}
                 <span className="text-[#10b981] font-mono font-bold tabular-nums">
-                  {formatINR(session.rakebackBalance)}
+                  {formatKES(session.rakebackBalance)}
                 </span>
               </div>
               <button
@@ -443,11 +427,11 @@ export default function Lobby() {
                   const claimed = engine.claimRakeback();
                   if (claimed > 0) {
                     audio.playWin();
-                    showNotice(`Claimed ${formatINR(claimed)} VIP Rakeback to Wallet!`);
+                    showNotice(`Claimed ${formatKES(claimed)} VIP Rakeback to Wallet!`);
                   }
                 }}
                 disabled={session.rakebackBalance <= 0}
-                className="px-3.5 py-1.5 bg-[#f59e0b] hover:bg-[#fbbf24] text-xs font-extrabold text-[#070b14] rounded-lg whitespace-nowrap"
+                className="px-3.5 py-1.5 bg-[#10b981] hover:bg-[#34d399] text-xs font-extrabold text-[#070b14] rounded-lg whitespace-nowrap"
               >
                 Claim Rakeback
               </button>
@@ -459,11 +443,11 @@ export default function Lobby() {
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-extrabold font-display text-white flex items-center gap-2">
-              <Flame className="w-5 h-5 text-[#f59e0b]" />
+              <Flame className="w-5 h-5 text-[#10b981]" />
               <span>Featured Casino Originals</span>
             </h2>
             <span className="text-xs text-[#94a3b8]">
-              Provably Fair SHA-256 · Instant INR Cashout
+              Provably Fair SHA-256 · Credits Only
             </span>
           </div>
 
@@ -473,7 +457,7 @@ export default function Lobby() {
                 key={game.id}
                 to={game.to}
                 onClick={() => audio.playClick()}
-                className="group bg-[#0d1322] border border-white/10 hover:border-[#f59e0b] rounded-2xl overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-1 shadow-xl"
+                className="group bg-[#0d1322] border border-white/10 hover:border-[#10b981] rounded-2xl overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-1 shadow-xl"
               >
                 <div className="h-44 relative overflow-hidden border-b border-white/10">
                   <GameArtwork
@@ -482,13 +466,13 @@ export default function Lobby() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#070b14] via-[#070b14]/35 to-transparent" />
 
-                  <div className="absolute top-3 left-3.5 right-3.5 flex items-center justify-between text-[11px] font-mono font-bold text-[#fbbf24]">
+                  <div className="absolute top-3 left-3.5 right-3.5 flex items-center justify-between text-[11px] font-mono font-bold text-[#34d399]">
                     <span>{game.rtp}</span>
                     <span className="text-white/90">{game.playersOnline} Playing</span>
                   </div>
 
                   <div className="absolute bottom-3 left-3.5 right-3.5">
-                    <div className="text-xl font-extrabold font-display text-white group-hover:text-[#fbbf24] transition-colors">
+                    <div className="text-xl font-extrabold font-display text-white group-hover:text-[#34d399] transition-colors">
                       {game.title}
                     </div>
                     <div className="text-xs text-[#cbd5e1] mt-0.5 truncate">{game.desc}</div>
@@ -499,7 +483,7 @@ export default function Lobby() {
                   <span className="text-xs font-mono font-bold text-[#10b981]">
                     {game.maxWin}
                   </span>
-                  <span className="text-xs font-extrabold text-[#fbbf24] group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
+                  <span className="text-xs font-extrabold text-[#34d399] group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
                     Play Now →
                   </span>
                 </div>
@@ -514,7 +498,7 @@ export default function Lobby() {
             {[
               { id: 'ALL', label: 'All Games (14)' },
               { id: 'ORIGINALS', label: 'Originals' },
-              { id: 'INDIAN', label: 'Indian Classics' },
+              { id: 'SPECIALTY', label: 'Specialty Games' },
               { id: 'TABLE', label: 'Table Games' },
               { id: 'JACKPOT', label: 'Slots & Draws' },
             ].map((tab) => (
@@ -527,7 +511,7 @@ export default function Lobby() {
                 }}
                 className={`px-3 sm:px-3.5 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                   filter === tab.id
-                    ? 'bg-[#f59e0b] text-[#070b14] shadow-sm'
+                    ? 'bg-[#10b981] text-[#070b14] shadow-sm'
                     : 'text-[#94a3b8] hover:text-white'
                 }`}
               >
@@ -542,8 +526,8 @@ export default function Lobby() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Aviator, Mines, Teen Patti..."
-              className="w-full h-10 bg-[#0d1322] border border-white/10 focus:border-[#f59e0b] rounded-xl pl-9 pr-3.5 text-xs text-white placeholder:text-[#64748b] outline-none"
+              placeholder="Search casino games..."
+              className="w-full h-10 bg-[#0d1322] border border-white/10 focus:border-[#10b981] rounded-xl pl-9 pr-3.5 text-xs text-white placeholder:text-[#64748b] outline-none"
             />
           </div>
         </section>
@@ -555,7 +539,7 @@ export default function Lobby() {
               key={game.id}
               to={game.to}
               onClick={() => audio.playClick()}
-              className="group bg-[#0d1322] border border-white/10 hover:border-[#f59e0b]/80 rounded-2xl overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-0.5 shadow-lg"
+              className="group bg-[#0d1322] border border-white/10 hover:border-[#10b981]/80 rounded-2xl overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-0.5 shadow-lg"
             >
               <div className="h-36 relative overflow-hidden border-b border-white/10">
                 <GameArtwork
@@ -564,13 +548,13 @@ export default function Lobby() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#070b14] via-[#070b14]/30 to-transparent" />
 
-                <div className="absolute top-2.5 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-[#fbbf24]">
+                <div className="absolute top-2.5 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-[#34d399]">
                   <span>{game.rtp}</span>
                   <span className="text-white/80">{game.playersOnline} Online</span>
                 </div>
 
                 <div className="absolute bottom-2.5 left-3 right-3">
-                  <div className="text-base font-extrabold font-display text-white group-hover:text-[#fbbf24] transition-colors">
+                  <div className="text-base font-extrabold font-display text-white group-hover:text-[#34d399] transition-colors">
                     {game.title}
                   </div>
                   <div className="text-[11px] text-[#cbd5e1] truncate">{game.desc}</div>
@@ -579,7 +563,7 @@ export default function Lobby() {
 
               <div className="px-4 py-3 flex items-center justify-between">
                 <span className="text-xs font-mono font-bold text-[#10b981]">{game.maxWin}</span>
-                <span className="text-xs font-bold text-[#fbbf24] whitespace-nowrap shrink-0">
+                <span className="text-xs font-bold text-[#34d399] whitespace-nowrap shrink-0">
                   Play Now →
                 </span>
               </div>
@@ -587,119 +571,25 @@ export default function Lobby() {
           ))}
         </section>
 
-        {/* Live Indian Matka Markets & Instant Single-Digit Draw */}
-        <section className="bg-[#0d1322] border border-white/10 rounded-2xl p-4 sm:p-6 space-y-5 shadow-xl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base sm:text-lg font-extrabold font-display text-white">
-                Live Indian Matka Markets & Instant Number Draw
-              </h2>
-              <p className="text-xs text-[#94a3b8]">
-                Official Kalyan, Worli & Milan draw results · Pick any digit (0–9) below for an instant ₹500 draw (9.5× payout)
-              </p>
-            </div>
-            <Link
-              to="/matka"
-              onClick={() => audio.playClick()}
-              className="px-4 py-2 bg-[#131c31] hover:bg-[#1d2a47] border border-[#f59e0b]/40 text-[#fbbf24] font-extrabold text-xs rounded-xl whitespace-nowrap w-fit"
-            >
-              Open Full Matka Game →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
-            {LIVE_BAZAR_MARKETS.map((mkt) => (
-              <Link
-                key={mkt.id}
-                to="/matka"
-                onClick={() => audio.playClick()}
-                className="bg-[#070b14] hover:bg-[#131c31] border border-white/10 hover:border-[#f59e0b]/50 rounded-xl p-3 text-center transition-colors"
-              >
-                <div className="text-xs font-bold text-white truncate">{mkt.name}</div>
-                <div className="text-base sm:text-lg font-extrabold font-mono text-[#fbbf24] my-1 tracking-wider tabular-nums">
-                  {mkt.openPanna}-{mkt.jodi}-{mkt.closePanna}
-                </div>
-                <div className="text-[11px] text-[#94a3b8] font-mono">
-                  {mkt.openTime} · <span className="text-[#10b981]">{mkt.status}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {/* Interactive 1-Tap Single Digit Draw */}
-          <div className="bg-[#070b14] border border-white/10 rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-2 flex-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-white">
-                  Instant Single Digit Draw (0–9) · Pays 9.50× (₹500 → ₹4,750)
-                </span>
-                <span className="font-mono text-[#fbbf24]">Selected Digit: #{quickDigit}</span>
-              </div>
-              <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                {Array.from({ length: 10 }, (_, i) => i).map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => {
-                      setQuickDigit(num);
-                      audio.playClick();
-                    }}
-                    className={`h-10 rounded-lg font-mono font-extrabold text-sm border transition-colors ${
-                      quickDigit === num
-                        ? 'bg-[#f59e0b] text-[#070b14] border-white'
-                        : 'bg-[#131c31] hover:bg-[#1d2a47] text-white border-white/10'
-                    }`}
-                  >
-                    {num}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-              {quickMatkaResult && (
-                <div
-                  className={`px-3.5 py-2 rounded-xl border font-mono text-xs font-extrabold text-center ${
-                    quickMatkaResult.won
-                      ? 'bg-[#10b981]/20 border-[#10b981] text-[#10b981]'
-                      : 'bg-[#131c31] border-white/10 text-[#94a3b8]'
-                  }`}
-                >
-                  {quickMatkaResult.won
-                    ? `WIN! Drawn #${quickMatkaResult.digit} · +${formatINR(quickMatkaResult.payout, 0)}`
-                    : `Drawn Digit: #${quickMatkaResult.digit} (${quickMatkaResult.panna}-${quickMatkaResult.pair})`}
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={handleQuickMatkaPlay}
-                disabled={drawingQuickMatka}
-                className="h-11 px-5 bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] hover:from-[#d97706] hover:to-[#f59e0b] text-[#070b14] font-extrabold text-xs sm:text-sm rounded-xl shadow-lg whitespace-nowrap"
-              >
-                {drawingQuickMatka ? 'Drawing...' : `Play Digit #${quickDigit} (₹500)`}
-              </button>
-            </div>
-          </div>
-        </section>
 
         {/* Platform Feature Callout Strip */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link
             to="/transactions"
-            className="bg-[#0d1322] border border-white/10 hover:border-[#f59e0b]/50 p-5 rounded-2xl flex items-start gap-3.5 transition-colors"
+            className="bg-[#0d1322] border border-white/10 hover:border-[#10b981]/50 p-5 rounded-2xl flex items-start gap-3.5 transition-colors"
           >
-            <QrCode className="w-5 h-5 text-[#f59e0b] shrink-0 mt-0.5" />
+            <QrCode className="w-5 h-5 text-[#10b981] shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-sm font-bold text-white">UPI, Paytm & IMPS Cashier</h3>
+              <h3 className="text-sm font-bold text-white">Wallet & Transactions</h3>
               <p className="text-xs text-[#94a3b8] mt-1 leading-relaxed">
-                View all instant INR deposits, 12-digit UTR references, and personal Vault transfers.
+                Review your virtual wallet activity, credit history, and personal Vault transfers.
               </p>
             </div>
           </Link>
 
           <Link
             to="/fairness"
-            className="bg-[#0d1322] border border-white/10 hover:border-[#f59e0b]/50 p-5 rounded-2xl flex items-start gap-3.5 transition-colors"
+            className="bg-[#0d1322] border border-white/10 hover:border-[#10b981]/50 p-5 rounded-2xl flex items-start gap-3.5 transition-colors"
           >
             <ShieldCheck className="w-5 h-5 text-[#10b981] shrink-0 mt-0.5" />
             <div>
@@ -712,9 +602,9 @@ export default function Lobby() {
 
           <Link
             to="/statistics"
-            className="bg-[#0d1322] border border-white/10 hover:border-[#f59e0b]/50 p-5 rounded-2xl flex items-start gap-3.5 transition-colors"
+            className="bg-[#0d1322] border border-white/10 hover:border-[#10b981]/50 p-5 rounded-2xl flex items-start gap-3.5 transition-colors"
           >
-            <BarChart2 className="w-5 h-5 text-[#fbbf24] shrink-0 mt-0.5" />
+            <BarChart2 className="w-5 h-5 text-[#34d399] shrink-0 mt-0.5" />
             <div>
               <h3 className="text-sm font-bold text-white">Live Statistics & RTP Analytics</h3>
               <p className="text-xs text-[#94a3b8] mt-1 leading-relaxed">

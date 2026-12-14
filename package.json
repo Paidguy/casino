@@ -1,5 +1,5 @@
 {
-  "name": "maharaja-club-casino",
+  "name": "k-winners-club",
   "private": true,
   "version": "2.0.0",
   "type": "module",
@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
+    "audit": "node scripts/audit-localization.js",
     "preview": "vite preview"
   },
   "dependencies": {

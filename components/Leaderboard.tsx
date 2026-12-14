@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { engine, formatINR } from '../services/engine';
+import { engine, formatKES } from '../services/engine';
 import { LeaderboardEntry, BetResult } from '../types';
 
 const LIVE_PLAYERS = [
-  { user: 'Vikram_Mumbai', game: 'Aviator Crash', wager: 25000, mult: 4.85, won: true },
-  { user: 'Rohan_Bengaluru', game: 'Kalyan Matka', wager: 5000, mult: 95.0, won: true },
-  { user: 'Aarav_Delhi', game: 'Gold Mines', wager: 10000, mult: 3.12, won: true },
-  { user: 'Karan_Hyderabad', game: 'Teen Patti Poker', wager: 15000, mult: 5.0, won: true },
-  { user: 'Kabir_Pune', game: 'Plinko 1000x', wager: 2000, mult: 29.0, won: true },
-  { user: 'Aditya_Jaipur', game: 'Andar Bahar', wager: 8000, mult: 2.0, won: true },
-  { user: 'Rohit_Indore', game: 'European Roulette', wager: 4000, mult: 36.0, won: true },
+  { user: 'Brian_Nairobi', game: 'Aviator Crash', wager: 25000, mult: 4.85, won: true },
+  { user: 'Amina_Mombasa', game: 'Number Draw', wager: 5000, mult: 95.0, won: true },
+  { user: 'Kevin_Kisumu', game: 'Emerald Mines', wager: 10000, mult: 3.12, won: true },
+  { user: 'Faith_Nakuru', game: 'Three-Card Poker', wager: 15000, mult: 5.0, won: true },
+  { user: 'Mercy_Eldoret', game: 'Plinko 1000x', wager: 2000, mult: 29.0, won: true },
+  { user: 'Dan_Nyeri', game: 'Inside or Outside', wager: 8000, mult: 2.0, won: true },
+  { user: 'Wanjiku_Nairobi', game: 'European Roulette', wager: 4000, mult: 36.0, won: true },
 ];
 
 export const Leaderboard: React.FC = () => {
@@ -52,7 +52,7 @@ export const Leaderboard: React.FC = () => {
           <button
             onClick={() => setTab('LIVE_TICKER')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${
-              tab === 'LIVE_TICKER' ? 'bg-[#f59e0b] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
+              tab === 'LIVE_TICKER' ? 'bg-[#10b981] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
             }`}
           >
             All Live Bets
@@ -60,7 +60,7 @@ export const Leaderboard: React.FC = () => {
           <button
             onClick={() => setTab('MY_BETS')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${
-              tab === 'MY_BETS' ? 'bg-[#f59e0b] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
+              tab === 'MY_BETS' ? 'bg-[#10b981] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
             }`}
           >
             My Bets ({myBets.length})
@@ -68,14 +68,14 @@ export const Leaderboard: React.FC = () => {
           <button
             onClick={() => setTab('HIGH_ROLLERS')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${
-              tab === 'HIGH_ROLLERS' ? 'bg-[#f59e0b] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
+              tab === 'HIGH_ROLLERS' ? 'bg-[#10b981] text-[#070b14]' : 'text-[#94a3b8] hover:text-white'
             }`}
           >
             VIP Leaderboard
           </button>
         </div>
         <div className="text-xs text-[#94a3b8]">
-          SHA-256 Provably Fair · Instant INR Settlement
+          SHA-256 Provably Fair · Credits Only
         </div>
       </div>
 
@@ -88,7 +88,7 @@ export const Leaderboard: React.FC = () => {
                 <th className="px-4 py-3 font-semibold">Player</th>
                 <th className="px-4 py-3 font-semibold text-right">Bet Amount</th>
                 <th className="px-4 py-3 font-semibold text-right">Multiplier</th>
-                <th className="px-5 py-3 font-semibold text-right">Payout (INR)</th>
+                <th className="px-5 py-3 font-semibold text-right">Payout (KES)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -97,9 +97,9 @@ export const Leaderboard: React.FC = () => {
                   <td className="px-5 py-3 font-bold text-white">{row.game}</td>
                   <td className="px-4 py-3 text-[#94a3b8]">{row.user}</td>
                   <td className="px-4 py-3 text-right font-mono text-white tabular-nums">
-                    {formatINR(row.wager)}
+                    {formatKES(row.wager)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[#fbbf24] font-bold tabular-nums">
+                  <td className="px-4 py-3 text-right font-mono text-[#34d399] font-bold tabular-nums">
                     {row.mult.toFixed(2)}×
                   </td>
                   <td
@@ -107,7 +107,7 @@ export const Leaderboard: React.FC = () => {
                       row.won ? 'text-[#10b981]' : 'text-[#64748b]'
                     }`}
                   >
-                    {row.won ? `+${formatINR(row.wager * row.mult)}` : formatINR(0)}
+                    {row.won ? `+${formatKES(row.wager * row.mult)}` : formatKES(0)}
                   </td>
                 </tr>
               ))}
@@ -121,7 +121,7 @@ export const Leaderboard: React.FC = () => {
                 <th className="px-4 py-3 font-semibold">Outcome</th>
                 <th className="px-4 py-3 font-semibold text-right">Bet Amount</th>
                 <th className="px-4 py-3 font-semibold text-right">Multiplier</th>
-                <th className="px-5 py-3 font-semibold text-right">Payout (INR)</th>
+                <th className="px-5 py-3 font-semibold text-right"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -139,9 +139,9 @@ export const Leaderboard: React.FC = () => {
                       <td className="px-5 py-3 font-bold text-white">{bet.gameType}</td>
                       <td className="px-4 py-3 text-[#94a3b8]">{bet.outcome}</td>
                       <td className="px-4 py-3 text-right font-mono text-white tabular-nums">
-                        {formatINR(bet.betAmount)}
+                        {formatKES(bet.betAmount)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-[#fbbf24] font-bold tabular-nums">
+                      <td className="px-4 py-3 text-right font-mono text-[#34d399] font-bold tabular-nums">
                         {bet.payoutMultiplier.toFixed(2)}×
                       </td>
                       <td
@@ -149,7 +149,7 @@ export const Leaderboard: React.FC = () => {
                           won ? 'text-[#10b981]' : 'text-[#64748b]'
                         }`}
                       >
-                        {won ? `+${formatINR(bet.payoutAmount)}` : formatINR(0)}
+                        {won ? `+${formatKES(bet.payoutAmount)}` : formatKES(0)}
                       </td>
                     </tr>
                   );
@@ -174,7 +174,7 @@ export const Leaderboard: React.FC = () => {
                   key={entry.username}
                   className={`hover:bg-[#131c31]/60 ${entry.isPlayer ? 'bg-[#131c31]' : ''}`}
                 >
-                  <td className="px-5 py-3 font-mono font-bold text-[#fbbf24] tabular-nums">
+                  <td className="px-5 py-3 font-mono font-bold text-[#34d399] tabular-nums">
                     #{idx + 1}
                   </td>
                   <td className="px-4 py-3 font-bold text-white">
@@ -182,7 +182,7 @@ export const Leaderboard: React.FC = () => {
                   </td>
                   <td className="px-4 py-3 text-[#94a3b8]">{entry.vipTier}</td>
                   <td className="px-4 py-3 text-right font-mono text-white tabular-nums">
-                    {formatINR(entry.wagered)}
+                    {formatKES(entry.wagered)}
                   </td>
                   <td className="px-5 py-3 text-right font-mono font-bold text-[#10b981] tabular-nums">
                     {entry.maxMultiplier.toFixed(2)}×

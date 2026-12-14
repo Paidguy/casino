@@ -128,7 +128,7 @@ export const TeenPatti: React.FC = () => {
       const effectiveMult = Number((totalPayout / totalWager).toFixed(2));
 
       gameEngine.placeBet(
-        'Teen Patti Royal',
+        'Three-Card Poker',
         totalWager,
         effectiveMult,
         `${pEval.name} vs ${dEval.name}`
@@ -152,8 +152,8 @@ export const TeenPatti: React.FC = () => {
     const isRed = c.suit === '♥' || c.suit === '♦';
     if (hidden) {
       return (
-        <div className="w-20 h-28 sm:w-24 sm:h-36 rounded-xl bg-gradient-to-br from-amber-600 via-amber-700 to-slate-900 border-2 border-amber-400/80 shadow-xl flex items-center justify-center">
-          <div className="w-12 h-16 rounded-lg border border-amber-300/40 flex items-center justify-center text-amber-300 font-black text-lg">
+        <div className="w-20 h-28 sm:w-24 sm:h-36 rounded-xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-slate-900 border-2 border-emerald-400/80 shadow-xl flex items-center justify-center">
+          <div className="w-12 h-16 rounded-lg border border-emerald-300/40 flex items-center justify-center text-emerald-300 font-black text-lg">
             👑
           </div>
         </div>
@@ -193,7 +193,7 @@ export const TeenPatti: React.FC = () => {
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Eye className="w-3.5 h-3.5 text-amber-400" /> Seen (1.95×)
+              <Eye className="w-3.5 h-3.5 text-emerald-400" /> Seen (1.95×)
             </button>
             <button
               onClick={() => setPlayStyle('BLIND')}
@@ -211,11 +211,11 @@ export const TeenPatti: React.FC = () => {
         {/* Main Bet Amount */}
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Main Hand Bet (₹)</span>
-            <span className="font-mono text-slate-300">₹{bet.toLocaleString('en-IN')}</span>
+            <span>Main Hand Bet (KSh)</span>
+            <span className="font-mono text-slate-300">KSh {bet.toLocaleString('en-KE')}</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -244,7 +244,7 @@ export const TeenPatti: React.FC = () => {
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
             <span>Pair Plus Side Bet (Up to 40×)</span>
-            <span className="font-mono text-amber-400">₹{pairPlusBet.toLocaleString('en-IN')}</span>
+            <span className="font-mono text-emerald-400">KSh {pairPlusBet.toLocaleString('en-KE')}</span>
           </div>
           <div className="grid grid-cols-4 gap-1.5">
             {[0, 50, 100, 500].map((amt) => (
@@ -253,11 +253,11 @@ export const TeenPatti: React.FC = () => {
                 onClick={() => setPairPlusBet(amt)}
                 className={`py-1.5 rounded-lg text-[11px] font-mono font-bold border transition-all ${
                   pairPlusBet === amt
-                    ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                     : 'bg-[#151f30] border-white/5 text-slate-400 hover:text-white'
                 }`}
               >
-                {amt === 0 ? 'Off' : `+₹${amt}`}
+                {amt === 0 ? 'Off' : `+KSh ${amt}`}
               </button>
             ))}
           </div>
@@ -265,7 +265,7 @@ export const TeenPatti: React.FC = () => {
 
         {/* Bonus Payout Table */}
         <div className="bg-[#151f30] rounded-xl border border-white/10 p-3.5 space-y-1.5">
-          <div className="flex justify-between text-[11px] font-bold uppercase tracking-wider text-amber-400">
+          <div className="flex justify-between text-[11px] font-bold uppercase tracking-wider text-emerald-400">
             <span className="flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5" /> Hand Rank
             </span>
@@ -290,11 +290,11 @@ export const TeenPatti: React.FC = () => {
           <button
             onClick={dealHand}
             disabled={dealing}
-            className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
+            className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
           >
             {dealing
               ? 'Dealing 3 Cards...'
-              : `Deal ${playStyle === 'BLIND' ? 'Blind' : 'Seen'} Hand (₹${totalWager.toLocaleString('en-IN')})`}
+              : `Deal ${playStyle === 'BLIND' ? 'Blind' : 'Seen'} Hand (KSh ${totalWager.toLocaleString('en-KE')})`}
           </button>
         </div>
 
@@ -305,7 +305,7 @@ export const TeenPatti: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Teen Patti Table Stage */}
+      {/* Main Three-Card Poker Table Stage */}
       <div className="flex-1 felt-surface p-6 sm:p-8 flex flex-col items-center justify-between relative">
         {/* Dealer Hand */}
         <div className="flex flex-col items-center gap-3">
@@ -338,12 +338,12 @@ export const TeenPatti: React.FC = () => {
             >
               <div className="text-xs font-bold uppercase tracking-widest">
                 {outcome.won ? `You Win (${outcome.mult.toFixed(2)}×)` : 'Dealer Wins Hand'}
-                {outcome.pairPlusWon > 0 ? ` · Pair+ Bonus +₹${outcome.pairPlusWon}` : ''}
+                {outcome.pairPlusWon > 0 ? ` · Pair+ Bonus +KSh ${outcome.pairPlusWon}` : ''}
               </div>
               <div className="text-xl font-mono font-black text-white">
                 {outcome.won
-                  ? `+₹${outcome.payout.toLocaleString('en-IN')}`
-                  : `-₹${totalWager.toLocaleString('en-IN')}`}
+                  ? `+KSh ${outcome.payout.toLocaleString('en-KE')}`
+                  : `-KSh ${totalWager.toLocaleString('en-KE')}`}
               </div>
             </div>
           ) : (
@@ -361,11 +361,11 @@ export const TeenPatti: React.FC = () => {
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
               Your Hand ({playStyle})
             </span>
             {outcome && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                 {outcome.playerTitle}
               </span>
             )}

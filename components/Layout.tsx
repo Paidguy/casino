@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { engine, formatINR, generateUTR } from '../services/engine';
+import { engine, formatKES, generateUTR } from '../services/engine';
 import { audio } from '../services/audio';
 import { LiveFeed } from './LiveFeed';
 import { GameStudioBar } from './GameStudioBar';
@@ -33,18 +33,68 @@ import {
   QrCode,
   Building2,
   Smartphone,
-  Crown,
 } from 'lucide-react';
+
+
+const VictoryMark: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
+  <svg
+    viewBox="0 0 48 48"
+    fill="none"
+    className={className}
+    aria-hidden="true"
+    focusable="false"
+  >
+    {/* Forward motion: a Kenyan distance runner breaking through the finish. */}
+    <path
+      d="M4 20.5 10 18.5M2.5 26 9 24.5"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      opacity=".48"
+    />
+    <circle cx="29.5" cy="7" r="3.8" fill="currentColor" />
+    <path
+      d="M25.8 12.1c2.1-1.1 4.7-.3 5.8 1.8l2.2 4.2-4.8 7.1-7.2-3.7 1.1-6.6c.3-1.2 1.3-2.2 2.9-2.8Z"
+      fill="currentColor"
+    />
+    {/* Raised arm and clenched fist. */}
+    <path
+      d="m27.2 14.4 4.1-5.8 3.8-4.8c.8-1 2.3-1.1 3.2-.2l1.1 1.1c.8.8.8 2.1 0 2.9l-4.8 5.2-3.1 7.4Z"
+      fill="currentColor"
+    />
+    {/* Trailing arm. */}
+    <path
+      d="m25.1 15.1-5.7 3.5-5.2-1.8-3.8 2.1 1.1 2.5 5.1.2 8.4-2.6Z"
+      fill="currentColor"
+    />
+    {/* Long, unmistakable running stride. */}
+    <path
+      d="m27.5 23.1 5.4 2.7 3.8 7.1 7.1 3.2-1.2 2.8-9.1-2.3-5.8-6.1-5.2 3.2-2.4 8.1-3.5-.4 1-10.4 6.1-8Z"
+      fill="currentColor"
+    />
+    <path
+      d="m22.3 30.4-7.2 4.1-6.5-.4-1.7 2.6 8.8 2.1 8.1-4.7"
+      fill="currentColor"
+    />
+    {/* Small flag-red finish accent, kept secondary to the green mark. */}
+    <path
+      d="M7 43.2h34"
+      stroke="#E34B4B"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+    />
+  </svg>
+);
 
 const PAGE_TITLES: Record<string, string> = {
   '/': 'Casino Lobby',
   '/crash': 'Aviator Crash',
-  '/mines': 'Gold Mines',
+  '/mines': 'Emerald Mines',
   '/plinko': 'Plinko 1000x',
   '/roulette': 'European Roulette',
-  '/matka': 'Kalyan Matka Draw',
-  '/teenpatti': 'Teen Patti (3-Card Poker)',
-  '/andarbahar': 'Andar Bahar',
+  '/matka': 'Number Draw',
+  '/teenpatti': 'Three-Card Poker',
+  '/andarbahar': 'Inside or Outside',
   '/blackjack': 'VIP Blackjack 21',
   '/baccarat': 'Punto Baccarat',
   '/slots': 'Diamond Slots',
@@ -67,9 +117,7 @@ export const WalletModal = ({
 }) => {
   const [session, setSession] = useState(engine.getSession());
   const [tab, setTab] = useState<'DEPOSIT' | 'WITHDRAW' | 'VAULT' | 'VIP'>('DEPOSIT');
-  const [payMethod, setPayMethod] = useState<'UPI_QR' | 'PAYTM' | 'IMPS'>('UPI_QR');
   const [amountInput, setAmountInput] = useState('2000');
-  const [upiIdInput, setUpiIdInput] = useState('player@okaxis');
   const [utrInput, setUtrInput] = useState('');
   const [vaultDirection, setVaultDirection] = useState<'TO_VAULT' | 'FROM_VAULT'>('TO_VAULT');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -93,11 +141,7 @@ export const WalletModal = ({
     noticeTimerRef.current = setTimeout(() => setFeedback(null), 4000);
   };
 
-  const getMethodLabel = () => {
-    if (payMethod === 'UPI_QR') return 'UPI Instant (GPay / PhonePe)';
-    if (payMethod === 'PAYTM') return 'Paytm Wallet / UPI';
-    return 'IMPS / NEFT Bank Transfer';
-  };
+  const getMethodLabel = () => 'Demo Credits';
 
   const handleDeposit = (amt: number) => {
     if (amt <= 0 || isNaN(amt)) return;
@@ -105,17 +149,17 @@ export const WalletModal = ({
     const refUtr = engine.deposit(amt, getMethodLabel(), usedUtr);
     setUtrInput('');
     audio.playWin();
-    showNotice(`Credited ${formatINR(amt)} via ${getMethodLabel()} · Ref #${refUtr}`);
+    showNotice(`Credited ${formatKES(amt)} via ${getMethodLabel()} · Ref #${refUtr}`);
   };
 
   const handleWithdraw = () => {
     const amt = parseFloat(amountInput);
     if (isNaN(amt) || amt <= 0) return;
-    const targetMethod = `${getMethodLabel()} (${upiIdInput || 'Verified Account'})`;
+    const targetMethod = 'Credit Removal';
     const res = engine.withdraw(amt, targetMethod);
     if (res.ok) {
       audio.playClick();
-      showNotice(`Withdrawal of ${formatINR(amt)} sent to ${upiIdInput} · Ref #${res.utr}`);
+      showNotice(`${formatKES(amt)} in credits removed from your wallet · Ref #${res.utr}`);
     } else {
       showNotice('Insufficient wallet balance for withdrawal');
     }
@@ -127,14 +171,14 @@ export const WalletModal = ({
     if (vaultDirection === 'TO_VAULT') {
       if (engine.transferToVault(amt)) {
         audio.playClick();
-        showNotice(`Moved ${formatINR(amt)} to Vault`);
+        showNotice(`Moved ${formatKES(amt)} to Vault`);
       } else {
         showNotice('Insufficient active wallet balance');
       }
     } else {
       if (engine.withdrawFromVault(amt)) {
         audio.playClick();
-        showNotice(`Transferred ${formatINR(amt)} from Vault to Wallet`);
+        showNotice(`Transferred ${formatKES(amt)} from Vault to Wallet`);
       } else {
         showNotice('Insufficient Vault balance');
       }
@@ -145,7 +189,7 @@ export const WalletModal = ({
     const claimed = engine.claimRakeback();
     if (claimed > 0) {
       audio.playWin();
-      showNotice(`Claimed ${formatINR(claimed)} VIP Rakeback to Wallet`);
+      showNotice(`Claimed ${formatKES(claimed)} VIP Rakeback to Wallet`);
     } else {
       showNotice('Place bets on any game to earn instant VIP Rakeback');
     }
@@ -162,13 +206,13 @@ export const WalletModal = ({
       >
         <div className="px-5 py-4 bg-[#070b14] border-b border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <Wallet className="w-5 h-5 text-[#f59e0b]" />
+            <Wallet className="w-5 h-5 text-[#10b981]" />
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-white tracking-tight">
-                Wallet & Instant INR Cashier
+                Virtual Wallet
               </h2>
               <p className="text-[11px] text-[#94a3b8]">
-                Instant UPI · Paytm · IMPS 24/7 Express Settlement
+                Virtual demo credits · No real-money transactions
               </p>
             </div>
           </div>
@@ -185,14 +229,14 @@ export const WalletModal = ({
           <div className="grid grid-cols-2 gap-3 bg-[#070b14] p-3.5 rounded-xl border border-white/10">
             <div>
               <span className="text-xs text-[#94a3b8] block mb-0.5">Wallet Balance</span>
-              <span className="text-base sm:text-xl font-extrabold font-mono text-[#fbbf24] tabular-nums">
-                {formatINR(session.balance)}
+              <span className="text-base sm:text-xl font-extrabold font-mono text-[#34d399] tabular-nums">
+                {formatKES(session.balance)}
               </span>
             </div>
             <div className="border-l border-white/10 pl-3.5">
               <span className="text-xs text-[#94a3b8] block mb-0.5">Vault Balance</span>
               <span className="text-base sm:text-xl font-extrabold font-mono text-[#10b981] tabular-nums">
-                {formatINR(session.vaultBalance)}
+                {formatKES(session.vaultBalance)}
               </span>
             </div>
           </div>
@@ -209,7 +253,7 @@ export const WalletModal = ({
                 }}
                 className={`py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
                   tab === t
-                    ? 'bg-[#f59e0b] text-[#070b14] shadow'
+                    ? 'bg-[#10b981] text-[#070b14] shadow'
                     : 'text-[#94a3b8] hover:text-white'
                 }`}
               >
@@ -233,65 +277,22 @@ export const WalletModal = ({
 
           {tab === 'DEPOSIT' && (
             <div className="space-y-4">
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'UPI_QR', label: 'UPI / GPay / PhonePe', icon: QrCode },
-                  { id: 'PAYTM', label: 'Paytm Wallet', icon: Smartphone },
-                  { id: 'IMPS', label: 'IMPS Bank', icon: Building2 },
-                ].map((m) => {
-                  const Icon = m.icon;
-                  const active = payMethod === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => {
-                        setPayMethod(m.id as any);
-                        audio.playClick();
-                      }}
-                      className={`p-2.5 rounded-xl border text-left transition-colors flex flex-col gap-1 ${
-                        active
-                          ? 'bg-[#131c31] border-[#f59e0b] text-white'
-                          : 'bg-[#070b14] border-white/10 text-[#94a3b8] hover:text-white'
-                      }`}
-                    >
-                      <Icon className={`w-4 h-4 ${active ? 'text-[#f59e0b]' : 'text-[#64748b]'}`} />
-                      <span className="text-[11px] font-bold leading-tight">{m.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <div className="bg-[#070b14] border border-emerald-500/30 rounded-xl p-3.5">
+  <div className="text-xs font-bold text-emerald-400">
+    DEMO MODE
+  </div>
+  <p className="text-[11px] text-[#94a3b8] leading-relaxed mt-1">
+    Add virtual credits to test the games.
+  </p>
+</div>
 
-              <div className="bg-[#070b14] border border-white/10 rounded-xl p-3.5 flex items-center gap-3.5">
-                <div className="w-14 h-14 rounded-lg bg-white p-1.5 shrink-0 flex items-center justify-center">
-                  <svg viewBox="0 0 64 64" className="w-full h-full fill-[#070b14]">
-                    <rect x="4" y="4" width="18" height="18" rx="2" />
-                    <rect x="8" y="8" width="10" height="10" fill="#fff" />
-                    <rect x="10" y="10" width="6" height="6" />
-                    <rect x="42" y="4" width="18" height="18" rx="2" />
-                    <rect x="46" y="8" width="10" height="10" fill="#fff" />
-                    <rect x="48" y="10" width="6" height="6" />
-                    <rect x="4" y="42" width="18" height="18" rx="2" />
-                    <rect x="8" y="46" width="10" height="10" fill="#fff" />
-                    <rect x="10" y="48" width="6" height="6" />
-                    <rect x="26" y="6" width="6" height="6" />
-                    <rect x="26" y="18" width="10" height="6" />
-                    <rect x="12" y="28" width="14" height="6" />
-                    <rect x="32" y="28" width="12" height="12" />
-                    <rect x="48" y="28" width="10" height="6" />
-                    <rect x="28" y="46" width="8" height="14" />
-                    <rect x="42" y="44" width="16" height="8" />
-                    <rect x="46" y="54" width="14" height="6" />
-                  </svg>
+              <div className="bg-[#070b14] border border-white/10 rounded-xl p-3.5">
+                <div className="text-xs font-bold text-white">
+                  Virtual Credit Balance
                 </div>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="text-xs font-bold text-white truncate">
-                    Merchant UPI ID: <span className="font-mono text-[#fbbf24]">maharajaclub@icici</span>
-                  </div>
-                  <p className="text-[11px] text-[#94a3b8] leading-snug">
-                    Select any quick deposit chip below or enter a custom INR amount for instant credit.
-                  </p>
-                </div>
+                <p className="text-[11px] text-[#94a3b8] leading-snug mt-1">
+                  Credits are added locally to your wallet.
+                </p>
               </div>
 
               <div>
@@ -304,9 +305,9 @@ export const WalletModal = ({
                       key={amt}
                       type="button"
                       onClick={() => handleDeposit(amt)}
-                      className="py-2.5 bg-[#131c31] hover:bg-[#1d2a47] border border-white/10 hover:border-[#f59e0b] rounded-xl text-xs font-mono font-bold text-[#fbbf24] transition-colors whitespace-nowrap"
+                      className="py-2.5 bg-[#131c31] hover:bg-[#1d2a47] border border-white/10 hover:border-[#10b981] rounded-xl text-xs font-mono font-bold text-[#34d399] transition-colors whitespace-nowrap"
                     >
-                      +{formatINR(amt, 0)}
+                      +{formatKES(amt, 0)}
                     </button>
                   ))}
                 </div>
@@ -315,26 +316,26 @@ export const WalletModal = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-[#94a3b8] mb-1.5">
-                    Deposit Amount (₹)
+                    Credit Amount (KES)
                   </label>
                   <input
                     type="number"
                     value={amountInput}
                     onChange={(e) => setAmountInput(e.target.value)}
-                    className="w-full h-11 bg-[#070b14] border border-white/10 focus:border-[#f59e0b] rounded-xl px-3.5 text-sm font-mono font-bold text-white outline-none"
+                    className="w-full h-11 bg-[#070b14] border border-white/10 focus:border-[#10b981] rounded-xl px-3.5 text-sm font-mono font-bold text-white outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#94a3b8] mb-1.5">
-                    12-Digit UTR Reference (Optional)
+                     Transaction Reference (Optional)
                   </label>
                   <input
                     type="text"
                     maxLength={12}
-                    placeholder="Auto-generated if blank"
+                    placeholder="Optional reference"
                     value={utrInput}
                     onChange={(e) => setUtrInput(e.target.value)}
-                    className="w-full h-11 bg-[#070b14] border border-white/10 focus:border-[#f59e0b] rounded-xl px-3.5 text-xs font-mono text-white placeholder:text-[#64748b] outline-none"
+                    className="w-full h-11 bg-[#070b14] border border-white/10 focus:border-[#10b981] rounded-xl px-3.5 text-xs font-mono text-white placeholder:text-[#64748b] outline-none"
                   />
                 </div>
               </div>
@@ -342,37 +343,25 @@ export const WalletModal = ({
               <button
                 type="button"
                 onClick={() => handleDeposit(parseFloat(amountInput))}
-                className="w-full h-12 bg-[#f59e0b] hover:bg-[#fbbf24] text-[#070b14] font-extrabold text-xs sm:text-sm rounded-xl shadow-lg whitespace-nowrap"
+                className="w-full h-12 bg-[#10b981] hover:bg-[#34d399] text-[#070b14] font-extrabold text-xs sm:text-sm rounded-xl shadow-lg whitespace-nowrap"
               >
-                Deposit {formatINR(parseFloat(amountInput) || 0)} Instantly
+                Deposit {formatKES(parseFloat(amountInput) || 0)} Instantly
               </button>
             </div>
           )}
 
           {tab === 'WITHDRAW' && (
             <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-[#94a3b8] mb-1.5">
-                  Receiving UPI ID or Bank Account
-                </label>
-                <input
-                  type="text"
-                  value={upiIdInput}
-                  onChange={(e) => setUpiIdInput(e.target.value)}
-                  placeholder="yourname@okhdfcbank"
-                  className="w-full h-11 bg-[#070b14] border border-white/10 focus:border-[#f59e0b] rounded-xl px-3.5 text-sm font-mono text-white outline-none"
-                />
-              </div>
 
               <div>
                 <div className="flex justify-between text-xs text-[#94a3b8] mb-1.5">
-                  <span>Withdrawal Amount (₹)</span>
+                  <span>Credits to Remove (KES)</span>
                   <button
                     type="button"
                     onClick={() => setAmountInput(String(session.balance))}
-                    className="text-[#f59e0b] hover:underline font-bold"
+                    className="text-[#10b981] hover:underline font-bold"
                   >
-                    Max: {formatINR(session.balance)}
+                    Max: {formatKES(session.balance)}
                   </button>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
@@ -404,7 +393,7 @@ export const WalletModal = ({
                   type="button"
                   onClick={() => setVaultDirection('TO_VAULT')}
                   className={`py-2 text-xs font-bold rounded-lg ${
-                    vaultDirection === 'TO_VAULT' ? 'bg-[#131c31] text-[#fbbf24]' : 'text-[#94a3b8]'
+                    vaultDirection === 'TO_VAULT' ? 'bg-[#131c31] text-[#34d399]' : 'text-[#94a3b8]'
                   }`}
                 >
                   Deposit to Vault
@@ -429,7 +418,7 @@ export const WalletModal = ({
                 <button
                   type="button"
                   onClick={handleVaultTransfer}
-                  className="h-11 px-5 bg-[#f59e0b] hover:bg-[#fbbf24] text-[#070b14] font-extrabold text-xs rounded-xl whitespace-nowrap"
+                  className="h-11 px-5 bg-[#10b981] hover:bg-[#34d399] text-[#070b14] font-extrabold text-xs rounded-xl whitespace-nowrap"
                 >
                   Transfer Funds
                 </button>
@@ -441,12 +430,12 @@ export const WalletModal = ({
             <div className="space-y-4">
               <div className="bg-[#070b14] p-4 rounded-xl border border-white/10 space-y-3">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-bold text-[#fbbf24]">VIP Tier: {vip.name}</span>
+                  <span className="font-bold text-[#34d399]">VIP Tier: {vip.name}</span>
                   <span className="text-[#94a3b8]">Next: {vip.next} ({vip.progress.toFixed(1)}%)</span>
                 </div>
                 <div className="w-full h-2.5 bg-[#131c31] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#f59e0b] transition-all duration-300"
+                    className="h-full bg-[#10b981] transition-all duration-300"
                     style={{ width: `${Math.min(100, vip.progress)}%` }}
                   />
                 </div>
@@ -460,13 +449,13 @@ export const WalletModal = ({
                 <div>
                   <span className="text-xs text-[#94a3b8] block">Available VIP Rakeback</span>
                   <span className="text-lg font-extrabold font-mono text-[#10b981] tabular-nums">
-                    {formatINR(session.rakebackBalance)}
+                    {formatKES(session.rakebackBalance)}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={handleClaimRakeback}
-                  className="px-4 py-2.5 bg-[#f59e0b] hover:bg-[#fbbf24] text-[#070b14] font-extrabold text-xs rounded-xl whitespace-nowrap"
+                  className="px-4 py-2.5 bg-[#10b981] hover:bg-[#34d399] text-[#070b14] font-extrabold text-xs rounded-xl whitespace-nowrap"
                 >
                   Claim to Wallet
                 </button>
@@ -494,12 +483,12 @@ const SidebarLink = memo(({ to, label, icon: Icon, active, badge, onClick }: Sid
     onClick={onClick}
     className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
       active
-        ? 'bg-[#131c31] text-[#fbbf24] border border-[#f59e0b]/40 shadow-sm'
+        ? 'bg-[#131c31] text-[#34d399] border border-[#10b981]/40 shadow-sm'
         : 'text-[#94a3b8] hover:bg-[#131c31]/60 hover:text-white'
     }`}
   >
     <div className="flex items-center gap-2.5 min-w-0">
-      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#f59e0b]' : 'text-[#64748b]'}`} />
+      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#10b981]' : 'text-[#64748b]'}`} />
       <span className="truncate">{label}</span>
     </div>
     {badge && (
@@ -520,15 +509,15 @@ const Sidebar = memo(
   }) => {
     const featuredOriginals = [
       { to: '/crash', label: 'Aviator Crash', icon: TrendingUp, badge: 'HOT' },
-      { to: '/mines', label: 'Gold Mines', icon: Grid, badge: '99%' },
+      { to: '/mines', label: 'Emerald Mines', icon: Grid, badge: '99%' },
       { to: '/plinko', label: 'Plinko 1000x', icon: Disc, badge: '1000x' },
       { to: '/roulette', label: 'European Roulette', icon: Award, badge: '36x' },
     ];
 
-    const indianClassics = [
-      { to: '/matka', label: 'Kalyan Matka', icon: Vault, badge: '95x' },
-      { to: '/teenpatti', label: 'Teen Patti Poker', icon: Spade, badge: '5x' },
-      { to: '/andarbahar', label: 'Andar Bahar', icon: Layers, badge: 'LIVE' },
+    const specialtyGames = [
+      { to: '/matka', label: 'Number Draw', icon: Vault, badge: '95x' },
+      { to: '/teenpatti', label: 'Three-Card Poker', icon: Spade, badge: '5x' },
+      { to: '/andarbahar', label: 'Inside or Outside', icon: Layers, badge: 'LIVE' },
     ];
 
     const casinoSuite = [
@@ -556,8 +545,8 @@ const Sidebar = memo(
           }`}
         >
           <div className="lg:hidden h-14 px-4 border-b border-white/10 flex items-center justify-between bg-[#070b14] shrink-0">
-            <span className="text-base font-extrabold font-display text-[#fbbf24]">
-              Maharaja Club
+            <span className="text-base font-extrabold font-display text-[#34d399]">
+              K Winners Club
             </span>
             <button
               type="button"
@@ -583,7 +572,7 @@ const Sidebar = memo(
             </div>
 
             <div>
-              <div className="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#fbbf24]">
+              <div className="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#34d399]">
                 Featured Originals
               </div>
               <div className="space-y-1">
@@ -606,10 +595,10 @@ const Sidebar = memo(
 
             <div>
               <div className="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#10b981]">
-                Indian Classics
+                Specialty Games
               </div>
               <div className="space-y-1">
-                {indianClassics.map((item) => (
+                {specialtyGames.map((item) => (
                   <SidebarLink
                     key={item.to}
                     to={item.to}
@@ -678,8 +667,8 @@ const Sidebar = memo(
               }}
               className="w-full h-10 px-3 bg-[#131c31] hover:bg-[#1d2a47] border border-white/10 rounded-xl text-xs font-semibold text-[#94a3b8] hover:text-white flex items-center justify-center gap-2 whitespace-nowrap"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-[#f59e0b]" />
-              <span>Reset ₹25,000 Demo</span>
+              <RotateCcw className="w-3.5 h-3.5 text-[#10b981]" />
+              <span>Reset to KSh 500 Demo Credits</span>
             </button>
           </div>
         </aside>
@@ -751,11 +740,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             {winToast.mult.toFixed(1)}×
           </div>
           <div>
-            <div className="text-[11px] font-extrabold text-[#fbbf24] uppercase tracking-wider">
+            <div className="text-[11px] font-extrabold text-[#34d399] uppercase tracking-wider">
               Big Win · {winToast.game}
             </div>
             <div className="text-sm font-extrabold font-mono text-[#10b981] tabular-nums">
-              +{formatINR(winToast.payout)} Credited
+              +{formatKES(winToast.payout)} Credited
             </div>
           </div>
         </div>
@@ -768,9 +757,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           to="/"
           className="flex items-center gap-2 text-base sm:text-xl font-extrabold font-display tracking-tight text-white whitespace-nowrap shrink-0"
         >
-          <Crown className="w-5 h-5 text-[#f59e0b]" />
+          <VictoryMark className="w-6 h-6 text-[#34d399]" />
           <span>
-            Maharaja<span className="text-[#fbbf24]">Club</span>
+            K Winners<span className="text-[#34d399]"> Club</span>
           </span>
         </Link>
 
@@ -779,7 +768,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           <Link
             to="/"
             className={`hover:text-white transition-colors whitespace-nowrap shrink-0 ${
-              location.pathname === '/' ? 'text-[#fbbf24]' : ''
+              location.pathname === '/' ? 'text-[#34d399]' : ''
             }`}
           >
             Lobby
@@ -788,7 +777,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             to="/crash"
             className={`hover:text-white transition-colors whitespace-nowrap shrink-0 ${
               ['/crash', '/plinko', '/mines', '/roulette'].includes(location.pathname)
-                ? 'text-[#fbbf24]'
+                ? 'text-[#34d399]'
                 : ''
             }`}
           >
@@ -798,11 +787,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             to="/teenpatti"
             className={`hover:text-white transition-colors whitespace-nowrap shrink-0 ${
               ['/teenpatti', '/andarbahar', '/matka'].includes(location.pathname)
-                ? 'text-[#fbbf24]'
+                ? 'text-[#34d399]'
                 : ''
             }`}
           >
-            Indian Classics
+            Specialty Games
           </Link>
           <Link
             to="/blackjack"
@@ -810,7 +799,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               ['/blackjack', '/baccarat', '/slots', '/wheel', '/keno', '/dice', '/coinflip'].includes(
                 location.pathname
               )
-                ? 'text-[#fbbf24]'
+                ? 'text-[#34d399]'
                 : ''
             }`}
           >
@@ -819,14 +808,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           <Link
             to="/fairness"
             className={`hover:text-white transition-colors whitespace-nowrap shrink-0 ${
-              location.pathname === '/fairness' ? 'text-[#fbbf24]' : ''
+              location.pathname === '/fairness' ? 'text-[#34d399]' : ''
             }`}
           >
             Provably Fair
           </Link>
         </nav>
 
-        {/* Zone 3: 1 Primary Action (INR Wallet & Instant Deposit Button) */}
+        {/* Zone 3: Primary Action (Virtual Demo Wallet) */}
         <div className="flex items-center shrink-0">
           <button
             type="button"
@@ -834,12 +823,12 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               setWalletOpen(true);
               audio.playClick();
             }}
-            className="flex items-center bg-[#070b14] border border-[#f59e0b]/50 hover:border-[#fbbf24] rounded-xl overflow-hidden whitespace-nowrap shrink-0 shadow-md"
+            className="flex items-center bg-[#070b14] border border-[#10b981]/50 hover:border-[#34d399] rounded-xl overflow-hidden whitespace-nowrap shrink-0 shadow-md"
           >
-            <span className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-extrabold font-mono text-[#fbbf24] tabular-nums">
-              {formatINR(balance)}
+            <span className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-extrabold font-mono text-[#34d399] tabular-nums">
+              {formatKES(balance)}
             </span>
-            <span className="bg-[#f59e0b] hover:bg-[#fbbf24] text-[#070b14] px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-extrabold flex items-center gap-1.5">
+            <span className="bg-[#10b981] hover:bg-[#34d399] text-[#070b14] px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-extrabold flex items-center gap-1.5">
               <Wallet className="w-3.5 h-3.5 shrink-0" />
               <span>Wallet</span>
             </span>
@@ -858,7 +847,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="lg:hidden flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#131c31] border border-white/10 text-xs font-bold text-[#fbbf24] hover:text-white whitespace-nowrap shrink-0"
+                className="lg:hidden flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#131c31] border border-white/10 text-xs font-bold text-[#34d399] hover:text-white whitespace-nowrap shrink-0"
               >
                 <Menu className="w-3.5 h-3.5" />
                 <span>Games</span>
@@ -880,7 +869,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 title="Toggle Turbo Settlement"
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 whitespace-nowrap ${
                   instantBet
-                    ? 'bg-[#f59e0b]/20 text-[#fbbf24] border border-[#f59e0b]/40'
+                    ? 'bg-[#10b981]/20 text-[#34d399] border border-[#10b981]/40'
                     : 'bg-[#131c31] text-[#94a3b8] hover:text-white border border-white/5'
                 }`}
               >
@@ -895,7 +884,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 className="p-1.5 rounded-lg bg-[#131c31] border border-white/5 text-[#94a3b8] hover:text-white"
               >
                 {soundOn ? (
-                  <Volume2 className="w-3.5 h-3.5 text-[#fbbf24]" />
+                  <Volume2 className="w-3.5 h-3.5 text-[#34d399]" />
                 ) : (
                   <VolumeX className="w-3.5 h-3.5" />
                 )}
@@ -906,7 +895,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 onClick={() => setFeedOpen(!feedOpen)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap ${
                   feedOpen
-                    ? 'bg-[#f59e0b] text-[#070b14]'
+                    ? 'bg-[#10b981] text-[#070b14]'
                     : 'bg-[#131c31] border border-white/5 text-[#94a3b8] hover:text-white'
                 }`}
               >
@@ -929,7 +918,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               to="/"
               onClick={() => audio.playClick()}
               className={`flex flex-col items-center justify-center py-1 text-[10px] font-bold ${
-                location.pathname === '/' ? 'text-[#fbbf24]' : 'text-[#94a3b8]'
+                location.pathname === '/' ? 'text-[#34d399]' : 'text-[#94a3b8]'
               }`}
             >
               <Sparkles className="w-4 h-4 mb-0.5" />
@@ -939,7 +928,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               to="/crash"
               onClick={() => audio.playClick()}
               className={`flex flex-col items-center justify-center py-1 text-[10px] font-bold ${
-                location.pathname === '/crash' ? 'text-[#fbbf24]' : 'text-[#94a3b8]'
+                location.pathname === '/crash' ? 'text-[#34d399]' : 'text-[#94a3b8]'
               }`}
             >
               <TrendingUp className="w-4 h-4 mb-0.5" />
@@ -949,7 +938,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               to="/mines"
               onClick={() => audio.playClick()}
               className={`flex flex-col items-center justify-center py-1 text-[10px] font-bold ${
-                location.pathname === '/mines' ? 'text-[#fbbf24]' : 'text-[#94a3b8]'
+                location.pathname === '/mines' ? 'text-[#34d399]' : 'text-[#94a3b8]'
               }`}
             >
               <Grid className="w-4 h-4 mb-0.5" />
@@ -989,7 +978,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             />
             <div className="fixed lg:static inset-y-0 right-0 w-80 max-w-[90vw] bg-[#0d1322] border-l border-white/10 z-[1200] flex flex-col shrink-0">
               <div className="h-10 px-4 border-b border-white/10 flex items-center justify-between">
-                <span className="text-xs font-bold text-[#fbbf24]">Live Bets & Players Chat</span>
+                <span className="text-xs font-bold text-[#34d399]">Live Bets & Players Chat</span>
                 <button
                   type="button"
                   onClick={() => setFeedOpen(false)}

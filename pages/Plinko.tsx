@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { sound } from '../services/sound';
 import { ShieldCheck, Sparkles } from 'lucide-react';
 
@@ -125,7 +125,7 @@ export const Plinko: React.FC = () => {
 
           ctx.beginPath();
           ctx.arc(x, y, rows === 16 ? 3.8 : 4.8, 0, Math.PI * 2);
-          ctx.fillStyle = flash > 0 ? '#fbbf24' : '#cbd5e1';
+          ctx.fillStyle = flash > 0 ? '#34d399' : '#cbd5e1';
           ctx.fill();
         }
       }
@@ -172,11 +172,11 @@ export const Plinko: React.FC = () => {
         ctx.beginPath();
         ctx.arc(b.x, b.y, rows === 16 ? 7 : 8.5, 0, Math.PI * 2);
         const grad = ctx.createRadialGradient(b.x - 2, b.y - 2, 1, b.x, b.y, 9);
-        grad.addColorStop(0, '#fef08a');
-        grad.addColorStop(0.55, '#f59e0b');
-        grad.addColorStop(1, '#d97706');
+        grad.addColorStop(0, '#d1fae5');
+        grad.addColorStop(0.55, '#10b981');
+        grad.addColorStop(1, '#059669');
         ctx.fillStyle = grad;
-        ctx.shadowColor = '#f59e0b';
+        ctx.shadowColor = '#10b981';
         ctx.shadowBlur = 12;
         ctx.fill();
         ctx.restore();
@@ -195,7 +195,7 @@ export const Plinko: React.FC = () => {
     const dist = Math.abs(idx - (total - 1) / 2) / ((total - 1) / 2);
     if (dist > 0.8) return 'bg-rose-600 text-white border-rose-400';
     if (dist > 0.5) return 'bg-orange-500 text-slate-950 border-orange-300';
-    if (dist > 0.25) return 'bg-amber-500 text-slate-950 border-amber-300';
+    if (dist > 0.25) return 'bg-emerald-500 text-slate-950 border-emerald-300';
     return 'bg-yellow-400 text-slate-950 border-yellow-200';
   };
 
@@ -206,11 +206,11 @@ export const Plinko: React.FC = () => {
         {/* Bet Amount */}
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Bet Amount (₹)</span>
-            <span className="font-mono text-slate-300">₹{bet.toLocaleString('en-IN')}</span>
+            <span>Bet Amount (KES)</span>
+            <span className="font-mono text-slate-300">{formatKES(bet, 0)}</span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden transition-colors">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden transition-colors">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -239,7 +239,7 @@ export const Plinko: React.FC = () => {
                 onClick={() => setBet(amt)}
                 className="py-1.5 bg-[#151f30] hover:bg-[#1e2b42] border border-white/5 rounded-lg text-[11px] font-mono font-bold text-slate-300 transition-colors"
               >
-                ₹{amt >= 1000 ? `${amt / 1000}k` : amt}
+                {formatKES(amt, 0)}
               </button>
             ))}
           </div>
@@ -291,7 +291,7 @@ export const Plinko: React.FC = () => {
             onClick={dropBall}
             className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(16,185,129,0.3)] active:scale-[0.99] text-sm"
           >
-            Drop Ball (₹{bet.toLocaleString('en-IN')})
+            Drop Ball ({formatKES(bet, 0)})
           </button>
           <button
             onClick={() => {
@@ -299,7 +299,7 @@ export const Plinko: React.FC = () => {
                 setTimeout(() => dropBall(), i * 110);
               }
             }}
-            className="w-full py-2.5 bg-[#151f30] hover:bg-[#1e2b42] text-amber-400 font-bold text-xs uppercase tracking-wider rounded-xl border border-amber-500/25 transition-colors flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 bg-[#151f30] hover:bg-[#1e2b42] text-emerald-400 font-bold text-xs uppercase tracking-wider rounded-xl border border-emerald-500/25 transition-colors flex items-center justify-center gap-1.5"
           >
             <Sparkles className="w-3.5 h-3.5" /> Drop 5 Balls Burst
           </button>

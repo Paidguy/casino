@@ -101,7 +101,7 @@ export const Fairness: React.FC = () => {
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Current Nonce (Rounds Played with Seed)
             </label>
-            <div className="bg-[#0b101b] border border-white/10 rounded-xl px-4 py-3 font-mono text-sm text-amber-400 font-bold">
+            <div className="bg-[#0b101b] border border-white/10 rounded-xl px-4 py-3 font-mono text-sm text-emerald-400 font-bold">
               #{state.seeds.nonce}
             </div>
           </div>
@@ -117,11 +117,11 @@ export const Fairness: React.FC = () => {
               value={newSeed}
               onChange={(e) => setNewSeed(e.target.value)}
               placeholder="Enter custom client seed..."
-              className="flex-1 bg-[#0b101b] border border-white/10 rounded-xl px-4 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-amber-500"
+              className="flex-1 bg-[#0b101b] border border-white/10 rounded-xl px-4 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-emerald-500"
             />
             <button
               type="submit"
-              className="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-colors"
+              className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-colors"
             >
               <RefreshCw className="w-4 h-4" /> Rotate Seed Pair
             </button>
@@ -138,7 +138,7 @@ export const Fairness: React.FC = () => {
       <div className="bg-[#111927] p-6 rounded-2xl border border-white/10 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Calculator className="w-5 h-5 text-amber-400" />
+            <Calculator className="w-5 h-5 text-emerald-400" />
             <h2 className="text-base font-black text-white uppercase tracking-wider">
               Interactive HMAC-SHA256 Outcome Verifier
             </h2>
@@ -164,7 +164,7 @@ export const Fairness: React.FC = () => {
               type="text"
               value={verifyServerSeed}
               onChange={(e) => setVerifyServerSeed(e.target.value)}
-              className="w-full bg-[#0b101b] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+              className="w-full bg-[#0b101b] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
             />
           </div>
           <div>
@@ -175,7 +175,7 @@ export const Fairness: React.FC = () => {
               type="text"
               value={verifyClientSeed}
               onChange={(e) => setVerifyClientSeed(e.target.value)}
-              className="w-full bg-[#0b101b] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+              className="w-full bg-[#0b101b] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
             />
           </div>
           <div>
@@ -187,7 +187,7 @@ export const Fairness: React.FC = () => {
               min={0}
               value={verifyNonce}
               onChange={(e) => setVerifyNonce(Math.max(0, Number(e.target.value)))}
-              className="w-full bg-[#0b101b] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+              className="w-full bg-[#0b101b] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
             />
           </div>
         </div>
@@ -203,7 +203,7 @@ export const Fairness: React.FC = () => {
           </div>
           <div className="flex justify-between text-xs">
             <span className="text-slate-400">4-Byte Normalized Float `r ∈ [0, 1)`</span>
-            <span className="font-mono font-bold text-amber-400">{sampleFloat.toFixed(9)}</span>
+            <span className="font-mono font-bold text-emerald-400">{sampleFloat.toFixed(9)}</span>
           </div>
         </div>
 
@@ -218,7 +218,7 @@ export const Fairness: React.FC = () => {
           </div>
           <div className="bg-[#0b101b] p-3.5 rounded-xl border border-white/10">
             <div className="text-[11px] font-semibold text-slate-400">European Roulette Pocket</div>
-            <div className="text-lg font-mono font-black text-amber-400 mt-0.5">#{sampleRoulette}</div>
+            <div className="text-lg font-mono font-black text-emerald-400 mt-0.5">#{sampleRoulette}</div>
           </div>
         </div>
       </div>
@@ -246,7 +246,7 @@ export const Fairness: React.FC = () => {
                   <tr key={idx}>
                     <td className="py-3 px-4 text-emerald-400">{item.serverSeed}</td>
                     <td className="py-3 px-4 text-slate-300">{item.clientSeed}</td>
-                    <td className="py-3 px-4 text-amber-400">#{item.totalBets}</td>
+                    <td className="py-3 px-4 text-emerald-400">#{item.totalBets}</td>
                     <td className="py-3 px-4 text-right">
                       <button
                         onClick={() => {

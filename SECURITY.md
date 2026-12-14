@@ -1,20 +1,13 @@
-# Security & Educational Integrity Policy
+# Security Policy
 
-## 🛡️ Scope of This Project
+## Scope
 
-**Maharaja Exchange & Royal Casino** is an open-source, **100% client-side educational simulation**.
+**K Winners Club** is a client-side educational casino and probability simulator. It uses virtual KSh credits for demonstration only. It does not accept real-money deposits, process withdrawals, connect to payment gateways, or operate a backend gambling service.
 
-- **No Real Money**: The application never processes, accepts, or transmits real currency.
-- **No Backend Servers or Databases**: All session state, virtual `₹` INR balances, and cryptographic seeds reside exclusively in the user's own browser (`localStorage`).
-- **No Tracking or Telemetry**: The platform makes zero external API calls to analytics or tracking servers.
+## Reporting a vulnerability
 
----
+Please do not disclose suspected vulnerabilities in public issue reports if they could affect another user's data or browser session. Contact the project maintainers privately with a concise description, steps to reproduce, and any relevant impact.
 
-## 🔐 Reporting a Bug or Cryptographic Issue
+## Data handling
 
-If you discover:
-1. A flaw in the **FIPS 180-4 SHA-256** or **RFC 2104 HMAC-SHA256** implementation in `services/engine.ts`,
-2. A mathematical discrepancy in any game's Return-to-Player (RTP) or payout multiplier calculation, or
-3. A client-side XSS or dependency vulnerability,
-
-please open a GitHub Issue with reproduction steps or a Pull Request fixing the calculation.
+The application stores its demo session state in the user's browser. Users should treat local browser storage as local demonstration data, not as a secure account or financial ledger.

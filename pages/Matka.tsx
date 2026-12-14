@@ -23,11 +23,11 @@ interface SlipTicket {
 }
 
 const MARKETS = [
-  'Kalyan Official',
-  'Worli Mumbai',
-  'Milan Night',
-  'Rajdhani Night',
-  'Main Mumbai',
+  'Nairobi Draw',
+  'Mombasa Draw',
+  'Kisumu Draw',
+  'Nakuru Draw',
+  'Eldoret Draw',
 ];
 
 const PANNA_PRESETS = [
@@ -46,7 +46,7 @@ export const Matka: React.FC = () => {
   const [slip, setSlip] = useState<SlipTicket[]>([]);
   const [drawing, setDrawing] = useState<boolean>(false);
   const [lastDraw, setLastDraw] = useState<DrawResult>({
-    market: 'Kalyan Official',
+    market: 'Nairobi Draw',
     cards: [2, 4, 8],
     single: 4,
     closeSingle: 7,
@@ -55,10 +55,10 @@ export const Matka: React.FC = () => {
   });
   const [winAmount, setWinAmount] = useState<number | null>(null);
   const [history, setHistory] = useState<DrawResult[]>([
-    { market: 'Kalyan Official', cards: [2, 4, 8], single: 4, closeSingle: 7, doubleDigit: '47', panna: '248' },
-    { market: 'Worli Mumbai', cards: [1, 3, 5], single: 9, closeSingle: 2, doubleDigit: '92', panna: '135' },
-    { market: 'Milan Night', cards: [7, 7, 7], single: 1, closeSingle: 8, doubleDigit: '18', panna: '777' },
-    { market: 'Rajdhani Night', cards: [2, 5, 9], single: 6, closeSingle: 0, doubleDigit: '60', panna: '259' },
+    { market: 'Nairobi Draw', cards: [2, 4, 8], single: 4, closeSingle: 7, doubleDigit: '47', panna: '248' },
+    { market: 'Mombasa Draw', cards: [1, 3, 5], single: 9, closeSingle: 2, doubleDigit: '92', panna: '135' },
+    { market: 'Kisumu Draw', cards: [7, 7, 7], single: 1, closeSingle: 8, doubleDigit: '18', panna: '777' },
+    { market: 'Nakuru Draw', cards: [2, 5, 9], single: 6, closeSingle: 0, doubleDigit: '60', panna: '259' },
   ]);
 
   const getMultiplier = () => {
@@ -162,7 +162,7 @@ export const Matka: React.FC = () => {
 
       const effectiveMult = Number((totalPayout / totalStake).toFixed(2));
       gameEngine.placeBet(
-        'Kalyan Matka',
+        'Number Draw',
         totalStake,
         effectiveMult,
         `${market}: ${panna}-${doubleDigit}`
@@ -187,16 +187,16 @@ export const Matka: React.FC = () => {
         {/* Market Selector */}
         <div>
           <label className="block text-xs font-semibold text-slate-400 mb-1.5">
-            Select Official Market
+            Select Draw Location
           </label>
           <select
             value={market}
             onChange={(e) => setMarket(e.target.value)}
-            className="w-full bg-[#151f30] border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-bold text-xs focus:outline-none focus:border-amber-500/60"
+            className="w-full bg-[#151f30] border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-bold text-xs focus:outline-none focus:border-emerald-500/60"
           >
             {MARKETS.map((m) => (
               <option key={m} value={m}>
-                {m} — Live 3-Card Draw
+                {m} — Demo 3-Card Draw
               </option>
             ))}
           </select>
@@ -219,12 +219,12 @@ export const Matka: React.FC = () => {
                 onClick={() => setMode(m.id as MatkaMode)}
                 className={`p-2 rounded-lg text-left transition-all ${
                   mode === m.id
-                    ? 'bg-[#22304a] text-white border border-amber-500/40 shadow'
+                    ? 'bg-[#22304a] text-white border border-emerald-500/40 shadow'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
                 <div className="text-xs font-bold">{m.label}</div>
-                <div className="text-[10px] font-mono text-amber-400">{m.sub}</div>
+                <div className="text-[10px] font-mono text-emerald-400">{m.sub}</div>
               </button>
             ))}
           </div>
@@ -233,13 +233,13 @@ export const Matka: React.FC = () => {
         {/* Bet Amount */}
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Ticket Stake (₹)</span>
+            <span>Ticket Stake (KSh)</span>
             <span className="font-mono text-emerald-400">
-              Pays: ₹{Math.floor(bet * getMultiplier()).toLocaleString('en-IN')}
+              Pays: KSh {Math.floor(bet * getMultiplier()).toLocaleString('en-KE')}
             </span>
           </div>
-          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+          <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-emerald-500/60 overflow-hidden">
+            <div className="flex items-center pl-3.5 text-emerald-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -274,7 +274,7 @@ export const Matka: React.FC = () => {
               <button
                 type="button"
                 onClick={addToSlip}
-                className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold flex items-center gap-1"
+                className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold flex items-center gap-1"
               >
                 <Plus className="w-3 h-3" /> Add #{getCurrentPickLabel()}
               </button>
@@ -294,7 +294,7 @@ export const Matka: React.FC = () => {
           {slip.length === 0 ? (
             <div className="text-[11px] text-slate-400 flex justify-between pt-1">
               <span>Direct Pick: #{getCurrentPickLabel()}</span>
-              <span className="font-mono text-amber-400 font-bold">{getMultiplier()}×</span>
+              <span className="font-mono text-emerald-400 font-bold">{getMultiplier()}×</span>
             </div>
           ) : (
             <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
@@ -303,7 +303,7 @@ export const Matka: React.FC = () => {
                   <span className="text-slate-200">
                     {t.mode} #{t.pick} ({t.mult}×)
                   </span>
-                  <span className="text-amber-400 font-bold">₹{t.wager}</span>
+                  <span className="text-emerald-400 font-bold">KSh {t.wager}</span>
                 </div>
               ))}
             </div>
@@ -315,13 +315,13 @@ export const Matka: React.FC = () => {
           <button
             onClick={runDraw}
             disabled={drawing}
-            className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(245,158,11,0.3)] active:scale-[0.99] text-sm"
+            className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(16,185,129,0.3)] active:scale-[0.99] text-sm"
           >
             {drawing
               ? 'Drawing 3 Cards...'
               : slip.length > 0
-              ? `Draw ${slip.length} Tickets (₹${totalSlipStake.toLocaleString('en-IN')})`
-              : `Draw Now (₹${bet.toLocaleString('en-IN')})`}
+              ? `Draw ${slip.length} Tickets (KSh ${totalSlipStake.toLocaleString('en-KE')})`
+              : `Draw Now (KSh ${bet.toLocaleString('en-KE')})`}
           </button>
         </div>
 
@@ -332,7 +332,7 @@ export const Matka: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Matka Stage */}
+      {/* Main Number Draw Stage */}
       <div className="flex-1 royal-surface p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-6">
         {/* Top Live Draw Pot Showcase */}
         <div className="bg-[#0b111e]/90 border border-white/10 rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -341,23 +341,23 @@ export const Matka: React.FC = () => {
               {lastDraw.cards.map((c, idx) => (
                 <div
                   key={idx}
-                  className={`w-14 h-20 sm:w-16 sm:h-24 rounded-xl bg-gradient-to-b from-white to-slate-200 border-2 border-amber-400 shadow-lg flex flex-col items-center justify-between p-2 text-slate-900 ${
+                  className={`w-14 h-20 sm:w-16 sm:h-24 rounded-xl bg-gradient-to-b from-white to-slate-200 border-2 border-emerald-400 shadow-lg flex flex-col items-center justify-between p-2 text-slate-900 ${
                     drawing ? 'animate-pulse scale-95' : ''
                   }`}
                 >
                   <span className="text-[10px] font-bold text-slate-500 self-start">C{idx + 1}</span>
                   <span className="text-2xl sm:text-3xl font-mono font-black">{c}</span>
-                  <span className="text-[10px] font-bold text-amber-600 self-end">♠</span>
+                  <span className="text-[10px] font-bold text-emerald-600 self-end">♠</span>
                 </div>
               ))}
             </div>
 
             <div className="pl-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" /> {lastDraw.market} Result
               </div>
               <div className="text-2xl sm:text-3xl font-mono font-black text-white mt-1">
-                {lastDraw.panna} — <span className="text-amber-400">{lastDraw.single}</span> (Pair {lastDraw.doubleDigit})
+                {lastDraw.panna} — <span className="text-emerald-400">{lastDraw.single}</span> (Pair {lastDraw.doubleDigit})
               </div>
               <div className="text-xs text-slate-400 mt-1">
                 Sum of 3 cards ({lastDraw.cards.join(' + ')}) last digit ={' '}
@@ -378,7 +378,7 @@ export const Matka: React.FC = () => {
                 {winAmount > 0 ? 'Winning Ticket!' : 'Result'}
               </div>
               <div className="text-xl font-mono font-black">
-                {winAmount > 0 ? `+₹${winAmount.toLocaleString('en-IN')}` : 'No Match'}
+                {winAmount > 0 ? `+KSh ${winAmount.toLocaleString('en-KE')}` : 'No Match'}
               </div>
             </div>
           )}
@@ -403,7 +403,7 @@ export const Matka: React.FC = () => {
                     onClick={() => setSelectedSingle(n)}
                     className={`h-16 rounded-xl font-mono font-black text-xl border transition-all flex flex-col items-center justify-center ${
                       selectedSingle === n
-                        ? 'bg-amber-500 text-slate-950 border-white shadow-[0_0_20px_rgba(245,158,11,0.45)] scale-105'
+                        ? 'bg-emerald-500 text-slate-950 border-white shadow-[0_0_20px_rgba(16,185,129,0.45)] scale-105'
                         : 'bg-[#151f30] hover:bg-[#1e2b42] text-white border-white/10'
                     }`}
                   >
@@ -428,7 +428,7 @@ export const Matka: React.FC = () => {
                     maxLength={2}
                     value={selectedDouble}
                     onChange={(e) => setSelectedDouble(e.target.value.replace(/\D/g, ''))}
-                    className="w-16 bg-[#151f30] border border-amber-500/50 rounded-lg px-2.5 py-1 text-center font-mono font-bold text-white"
+                    className="w-16 bg-[#151f30] border border-emerald-500/50 rounded-lg px-2.5 py-1 text-center font-mono font-bold text-white"
                   />
                 </div>
               </div>
@@ -442,7 +442,7 @@ export const Matka: React.FC = () => {
                     onClick={() => setSelectedDouble(pair)}
                     className={`py-3 rounded-xl font-mono font-bold text-sm border transition-all ${
                       selectedDouble === pair
-                        ? 'bg-amber-500 text-slate-950 border-white shadow-lg'
+                        ? 'bg-emerald-500 text-slate-950 border-white shadow-lg'
                         : 'bg-[#151f30] hover:bg-[#1e2b42] text-slate-200 border-white/10'
                     }`}
                   >
@@ -467,7 +467,7 @@ export const Matka: React.FC = () => {
                     onClick={() => setSelectedCombo(p)}
                     className={`py-3 rounded-xl font-mono font-bold text-sm border transition-all ${
                       selectedCombo === p
-                        ? 'bg-amber-500 text-slate-950 border-white shadow-lg'
+                        ? 'bg-emerald-500 text-slate-950 border-white shadow-lg'
                         : 'bg-[#151f30] hover:bg-[#1e2b42] text-slate-200 border-white/10'
                     }`}
                   >
@@ -486,7 +486,7 @@ export const Matka: React.FC = () => {
                   onClick={() => setSelectedParity(p)}
                   className={`py-6 rounded-2xl border-2 font-black text-lg transition-all ${
                     selectedParity === p
-                      ? 'bg-amber-500 text-slate-950 border-white shadow-[0_0_25px_rgba(245,158,11,0.4)]'
+                      ? 'bg-emerald-500 text-slate-950 border-white shadow-[0_0_25px_rgba(245,158,11,0.4)]'
                       : 'bg-[#151f30] text-white border-white/10 hover:bg-[#1e2b42]'
                   }`}
                 >
@@ -501,7 +501,7 @@ export const Matka: React.FC = () => {
         {/* Recent Draw History */}
         <div className="flex items-center justify-between gap-3 flex-wrap bg-[#0b111e]/70 border border-white/10 px-4 py-3 rounded-xl">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <History className="w-3.5 h-3.5 text-amber-400" /> Recent Official Draws
+            <History className="w-3.5 h-3.5 text-emerald-400" /> Recent Official Draws
           </span>
           <div className="flex items-center gap-2 flex-wrap">
             {history.map((h, i) => (
@@ -510,7 +510,7 @@ export const Matka: React.FC = () => {
                 className="px-3 py-1 rounded-lg bg-[#151f30] border border-white/10 text-xs font-mono flex items-center gap-1.5"
               >
                 <span className="text-slate-400">{h.panna}</span>
-                <span className="text-amber-400 font-black">#{h.single}</span>
+                <span className="text-emerald-400 font-black">#{h.single}</span>
                 <span className="text-slate-500">({h.doubleDigit})</span>
               </div>
             ))}
