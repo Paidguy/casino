@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { TrendingUp, Award, BarChart3, Percent, RotateCcw } from 'lucide-react';
 import { GameStats } from '../types';
 
@@ -42,7 +42,7 @@ export const Statistics: React.FC = () => {
             <BarChart3 className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-2xl font-mono font-black text-white">
-            ₹{Math.floor(state.stats.totalWagered).toLocaleString('en-IN')}
+            {formatKES(state.stats.totalWagered, 0)}
           </div>
         </div>
 
@@ -56,8 +56,7 @@ export const Statistics: React.FC = () => {
               state.stats.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
             }`}
           >
-            {state.stats.netProfit >= 0 ? '+' : ''}₹
-            {Math.floor(state.stats.netProfit).toLocaleString('en-IN')}
+            {state.stats.netProfit >= 0 ? '+' : ''}{formatKES(state.stats.netProfit, 0)}
           </div>
         </div>
 
@@ -110,7 +109,7 @@ export const Statistics: React.FC = () => {
                       <td className="py-3 px-5 font-bold text-white">{gameName}</td>
                       <td className="py-3 px-5 font-mono text-slate-300">{gs.bets}</td>
                       <td className="py-3 px-5 font-mono text-slate-300">
-                        ₹{Math.floor(gs.wagered).toLocaleString('en-IN')}
+                        {formatKES(gs.wagered, 0)}
                       </td>
                       <td className="py-3 px-5 font-mono text-amber-400">{rtp}%</td>
                       <td
@@ -118,7 +117,7 @@ export const Statistics: React.FC = () => {
                           net >= 0 ? 'text-emerald-400' : 'text-rose-400'
                         }`}
                       >
-                        {net >= 0 ? '+' : ''}₹{Math.floor(net).toLocaleString('en-IN')}
+                        {net >= 0 ? '+' : ''}{formatKES(net, 0)}
                       </td>
                     </tr>
                   );
@@ -149,7 +148,7 @@ export const Statistics: React.FC = () => {
                   <th className="py-3 px-5">Game</th>
                   <th className="py-3 px-5">Bet Amount</th>
                   <th className="py-3 px-5">Multiplier</th>
-                  <th className="py-3 px-5 text-right">Payout (INR)</th>
+                  <th className="py-3 px-5 text-right">Payout (KES)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -157,7 +156,7 @@ export const Statistics: React.FC = () => {
                   <tr key={b.id} className="hover:bg-white/[0.02]">
                     <td className="py-3 px-5 font-bold text-white">{b.game}</td>
                     <td className="py-3 px-5 font-mono text-slate-300">
-                      ₹{b.wager.toLocaleString('en-IN')}
+                      {formatKES(b.wager, 0)}
                     </td>
                     <td className="py-3 px-5 font-mono font-bold text-amber-400">
                       {b.multiplier.toFixed(2)}×
@@ -167,7 +166,7 @@ export const Statistics: React.FC = () => {
                         b.payout > 0 ? 'text-emerald-400' : 'text-slate-500'
                       }`}
                     >
-                      {b.payout > 0 ? `+₹${Math.floor(b.payout).toLocaleString('en-IN')}` : '₹0'}
+                      {b.payout > 0 ? `+${formatKES(b.payout, 0)}` : formatKES(0, 0)}
                     </td>
                   </tr>
                 ))}

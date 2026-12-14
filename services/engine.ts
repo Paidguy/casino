@@ -13,11 +13,11 @@ import {
 const DAILY_ALLOWANCE = 25000;
 const STORAGE_KEY = 'maharaja_bookie_session_v4';
 
-export function formatINR(amount: number, decimals = 2): string {
+export function formatKES(amount: number, decimals = 2): string {
   const safe = typeof amount === 'number' && isFinite(amount) ? amount : 0;
   return (
-    '₹' +
-    safe.toLocaleString('en-IN', {
+    'KSh ' +
+    safe.toLocaleString('en-KE', {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     })
@@ -350,7 +350,7 @@ export class SimulationEngine {
       history: [],
       transactions: [
         {
-          id: 'UPI_WELCOME',
+          id: 'WELCOME_CREDIT',
           type: 'DEPOSIT',
           amount: DAILY_ALLOWANCE,
           timestamp: Date.now(),
@@ -734,7 +734,7 @@ export class SimulationEngine {
     this.resetBalance();
   }
 
-  public deposit(amount: number, method = 'UPI Instant (GPay / PhonePe)', utr?: string): string {
+  public deposit(amount: number, method = 'Virtual Wallet Credit', utr?: string): string {
     if (amount <= 0 || isNaN(amount)) return '';
     const refUtr = utr || generateUTR();
     this.session.balance = +(this.session.balance + amount).toFixed(2);
@@ -746,7 +746,7 @@ export class SimulationEngine {
     return this.deposit(amount, 'Instant Wallet Top-Up');
   }
 
-  public withdraw(amount: number, method = 'IMPS / UPI Instant Payout'): { ok: boolean; utr: string } {
+  public withdraw(amount: number, method = 'Virtual Wallet Withdrawal'): { ok: boolean; utr: string } {
     if (amount <= 0 || isNaN(amount) || amount > this.session.balance) return { ok: false, utr: '' };
     const refUtr = generateUTR();
     this.session.balance = +(this.session.balance - amount).toFixed(2);

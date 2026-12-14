@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { engine, formatINR, generateUTR } from '../services/engine';
+import { engine, formatKES, generateUTR } from '../services/engine';
 import { audio } from '../services/audio';
 import { LiveFeed } from './LiveFeed';
 import { GameStudioBar } from './GameStudioBar';
@@ -67,9 +67,7 @@ export const WalletModal = ({
 }) => {
   const [session, setSession] = useState(engine.getSession());
   const [tab, setTab] = useState<'DEPOSIT' | 'WITHDRAW' | 'VAULT' | 'VIP'>('DEPOSIT');
-  const [payMethod, setPayMethod] = useState<'UPI_QR' | 'PAYTM' | 'IMPS'>('UPI_QR');
   const [amountInput, setAmountInput] = useState('2000');
-  const [upiIdInput, setUpiIdInput] = useState('player@okaxis');
   const [utrInput, setUtrInput] = useState('');
   const [vaultDirection, setVaultDirection] = useState<'TO_VAULT' | 'FROM_VAULT'>('TO_VAULT');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -93,11 +91,7 @@ export const WalletModal = ({
     noticeTimerRef.current = setTimeout(() => setFeedback(null), 4000);
   };
 
-  const getMethodLabel = () => {
-    if (payMethod === 'UPI_QR') return 'UPI Instant (GPay / PhonePe)';
-    if (payMethod === 'PAYTM') return 'Paytm Wallet / UPI';
-    return 'IMPS / NEFT Bank Transfer';
-  };
+  const getMethodLabel = () => 'Demo Credits';
 
   const handleDeposit = (amt: number) => {
     if (amt <= 0 || isNaN(amt)) return;
@@ -105,17 +99,17 @@ export const WalletModal = ({
     const refUtr = engine.deposit(amt, getMethodLabel(), usedUtr);
     setUtrInput('');
     audio.playWin();
-    showNotice(`Credited ${formatINR(amt)} via ${getMethodLabel()} · Ref #${refUtr}`);
+    showNotice(`Credited ${formatKES(amt)} via ${getMethodLabel()} · Ref #${refUtr}`);
   };
 
   const handleWithdraw = () => {
     const amt = parseFloat(amountInput);
     if (isNaN(amt) || amt <= 0) return;
-    const targetMethod = `${getMethodLabel()} (${upiIdInput || 'Verified Account'})`;
+    const targetMethod = 'Credit Removal';
     const res = engine.withdraw(amt, targetMethod);
     if (res.ok) {
       audio.playClick();
-      showNotice(`Withdrawal of ${formatINR(amt)} sent to ${upiIdInput} · Ref #${res.utr}`);
+      showNotice(`${formatKES(amt)} in credits removed from your wallet · Ref #${res.utr}`);
     } else {
       showNotice('Insufficient wallet balance for withdrawal');
     }
@@ -127,14 +121,14 @@ export const WalletModal = ({
     if (vaultDirection === 'TO_VAULT') {
       if (engine.transferToVault(amt)) {
         audio.playClick();
-        showNotice(`Moved ${formatINR(amt)} to Vault`);
+        showNotice(`Moved ${formatKES(amt)} to Vault`);
       } else {
         showNotice('Insufficient active wallet balance');
       }
     } else {
       if (engine.withdrawFromVault(amt)) {
         audio.playClick();
-        showNotice(`Transferred ${formatINR(amt)} from Vault to Wallet`);
+        showNotice(`Transferred ${formatKES(amt)} from Vault to Wallet`);
       } else {
         showNotice('Insufficient Vault balance');
       }
@@ -145,7 +139,7 @@ export const WalletModal = ({
     const claimed = engine.claimRakeback();
     if (claimed > 0) {
       audio.playWin();
-      showNotice(`Claimed ${formatINR(claimed)} VIP Rakeback to Wallet`);
+      showNotice(`Claimed ${formatKES(claimed)} VIP Rakeback to Wallet`);
     } else {
       showNotice('Place bets on any game to earn instant VIP Rakeback');
     }
@@ -165,10 +159,10 @@ export const WalletModal = ({
             <Wallet className="w-5 h-5 text-[#f59e0b]" />
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-white tracking-tight">
-                Wallet & Instant INR Cashier
+                Virtual Wallet
               </h2>
               <p className="text-[11px] text-[#94a3b8]">
-                Instant UPI · Paytm · IMPS 24/7 Express Settlement
+                Virtual credits  ·  Deposits or cash withdrawals
               </p>
             </div>
           </div>
@@ -186,13 +180,13 @@ export const WalletModal = ({
             <div>
               <span className="text-xs text-[#94a3b8] block mb-0.5">Wallet Balance</span>
               <span className="text-base sm:text-xl font-extrabold font-mono text-[#fbbf24] tabular-nums">
-                {formatINR(session.balance)}
+                {formatKES(session.balance)}
               </span>
             </div>
             <div className="border-l border-white/10 pl-3.5">
               <span className="text-xs text-[#94a3b8] block mb-0.5">Vault Balance</span>
               <span className="text-base sm:text-xl font-extrabold font-mono text-[#10b981] tabular-nums">
-                {formatINR(session.vaultBalance)}
+                {formatKES(session.vaultBalance)}
               </span>
             </div>
           </div>
@@ -233,65 +227,22 @@ export const WalletModal = ({
 
           {tab === 'DEPOSIT' && (
             <div className="space-y-4">
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'UPI_QR', label: 'UPI / GPay / PhonePe', icon: QrCode },
-                  { id: 'PAYTM', label: 'Paytm Wallet', icon: Smartphone },
-                  { id: 'IMPS', label: 'IMPS Bank', icon: Building2 },
-                ].map((m) => {
-                  const Icon = m.icon;
-                  const active = payMethod === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => {
-                        setPayMethod(m.id as any);
-                        audio.playClick();
-                      }}
-                      className={`p-2.5 rounded-xl border text-left transition-colors flex flex-col gap-1 ${
-                        active
-                          ? 'bg-[#131c31] border-[#f59e0b] text-white'
-                          : 'bg-[#070b14] border-white/10 text-[#94a3b8] hover:text-white'
-                      }`}
-                    >
-                      <Icon className={`w-4 h-4 ${active ? 'text-[#f59e0b]' : 'text-[#64748b]'}`} />
-                      <span className="text-[11px] font-bold leading-tight">{m.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <div className="bg-[#070b14] border border-emerald-500/30 rounded-xl p-3.5">
+  <div className="text-xs font-bold text-emerald-400">
+    DEMO MODE
+  </div>
+  <p className="text-[11px] text-[#94a3b8] leading-relaxed mt-1">
+    Add virtual credits to test the games.
+  </p>
+</div>
 
-              <div className="bg-[#070b14] border border-white/10 rounded-xl p-3.5 flex items-center gap-3.5">
-                <div className="w-14 h-14 rounded-lg bg-white p-1.5 shrink-0 flex items-center justify-center">
-                  <svg viewBox="0 0 64 64" className="w-full h-full fill-[#070b14]">
-                    <rect x="4" y="4" width="18" height="18" rx="2" />
-                    <rect x="8" y="8" width="10" height="10" fill="#fff" />
-                    <rect x="10" y="10" width="6" height="6" />
-                    <rect x="42" y="4" width="18" height="18" rx="2" />
-                    <rect x="46" y="8" width="10" height="10" fill="#fff" />
-                    <rect x="48" y="10" width="6" height="6" />
-                    <rect x="4" y="42" width="18" height="18" rx="2" />
-                    <rect x="8" y="46" width="10" height="10" fill="#fff" />
-                    <rect x="10" y="48" width="6" height="6" />
-                    <rect x="26" y="6" width="6" height="6" />
-                    <rect x="26" y="18" width="10" height="6" />
-                    <rect x="12" y="28" width="14" height="6" />
-                    <rect x="32" y="28" width="12" height="12" />
-                    <rect x="48" y="28" width="10" height="6" />
-                    <rect x="28" y="46" width="8" height="14" />
-                    <rect x="42" y="44" width="16" height="8" />
-                    <rect x="46" y="54" width="14" height="6" />
-                  </svg>
+              <div className="bg-[#070b14] border border-white/10 rounded-xl p-3.5">
+                <div className="text-xs font-bold text-white">
+                  Virtual Credit Balance
                 </div>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="text-xs font-bold text-white truncate">
-                    Merchant UPI ID: <span className="font-mono text-[#fbbf24]">maharajaclub@icici</span>
-                  </div>
-                  <p className="text-[11px] text-[#94a3b8] leading-snug">
-                    Select any quick deposit chip below or enter a custom INR amount for instant credit.
-                  </p>
-                </div>
+                <p className="text-[11px] text-[#94a3b8] leading-snug mt-1">
+                  Credits are added locally to your wallet.
+                </p>
               </div>
 
               <div>
@@ -306,7 +257,7 @@ export const WalletModal = ({
                       onClick={() => handleDeposit(amt)}
                       className="py-2.5 bg-[#131c31] hover:bg-[#1d2a47] border border-white/10 hover:border-[#f59e0b] rounded-xl text-xs font-mono font-bold text-[#fbbf24] transition-colors whitespace-nowrap"
                     >
-                      +{formatINR(amt, 0)}
+                      +{formatKES(amt, 0)}
                     </button>
                   ))}
                 </div>
@@ -315,7 +266,7 @@ export const WalletModal = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-[#94a3b8] mb-1.5">
-                    Deposit Amount (₹)
+                    Credit Amount (KES)
                   </label>
                   <input
                     type="number"
@@ -326,12 +277,12 @@ export const WalletModal = ({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#94a3b8] mb-1.5">
-                    12-Digit UTR Reference (Optional)
+                     Transaction Reference (Optional)
                   </label>
                   <input
                     type="text"
                     maxLength={12}
-                    placeholder="Auto-generated if blank"
+                    placeholder="Optional reference"
                     value={utrInput}
                     onChange={(e) => setUtrInput(e.target.value)}
                     className="w-full h-11 bg-[#070b14] border border-white/10 focus:border-[#f59e0b] rounded-xl px-3.5 text-xs font-mono text-white placeholder:text-[#64748b] outline-none"
@@ -344,35 +295,23 @@ export const WalletModal = ({
                 onClick={() => handleDeposit(parseFloat(amountInput))}
                 className="w-full h-12 bg-[#f59e0b] hover:bg-[#fbbf24] text-[#070b14] font-extrabold text-xs sm:text-sm rounded-xl shadow-lg whitespace-nowrap"
               >
-                Deposit {formatINR(parseFloat(amountInput) || 0)} Instantly
+                Deposit {formatKES(parseFloat(amountInput) || 0)} Instantly
               </button>
             </div>
           )}
 
           {tab === 'WITHDRAW' && (
             <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-[#94a3b8] mb-1.5">
-                  Receiving UPI ID or Bank Account
-                </label>
-                <input
-                  type="text"
-                  value={upiIdInput}
-                  onChange={(e) => setUpiIdInput(e.target.value)}
-                  placeholder="yourname@okhdfcbank"
-                  className="w-full h-11 bg-[#070b14] border border-white/10 focus:border-[#f59e0b] rounded-xl px-3.5 text-sm font-mono text-white outline-none"
-                />
-              </div>
 
               <div>
                 <div className="flex justify-between text-xs text-[#94a3b8] mb-1.5">
-                  <span>Withdrawal Amount (₹)</span>
+                  <span>Credits to Remove (KES)</span>
                   <button
                     type="button"
                     onClick={() => setAmountInput(String(session.balance))}
                     className="text-[#f59e0b] hover:underline font-bold"
                   >
-                    Max: {formatINR(session.balance)}
+                    Max: {formatKES(session.balance)}
                   </button>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
@@ -460,7 +399,7 @@ export const WalletModal = ({
                 <div>
                   <span className="text-xs text-[#94a3b8] block">Available VIP Rakeback</span>
                   <span className="text-lg font-extrabold font-mono text-[#10b981] tabular-nums">
-                    {formatINR(session.rakebackBalance)}
+                    {formatKES(session.rakebackBalance)}
                   </span>
                 </div>
                 <button
@@ -679,7 +618,7 @@ const Sidebar = memo(
               className="w-full h-10 px-3 bg-[#131c31] hover:bg-[#1d2a47] border border-white/10 rounded-xl text-xs font-semibold text-[#94a3b8] hover:text-white flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5 text-[#f59e0b]" />
-              <span>Reset ₹25,000 Demo</span>
+              <span>Reset KSh 25,000 Demo Credits</span>
             </button>
           </div>
         </aside>
@@ -755,7 +694,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               Big Win · {winToast.game}
             </div>
             <div className="text-sm font-extrabold font-mono text-[#10b981] tabular-nums">
-              +{formatINR(winToast.payout)} Credited
+              +{formatKES(winToast.payout)} Credited
             </div>
           </div>
         </div>
@@ -826,7 +765,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </Link>
         </nav>
 
-        {/* Zone 3: 1 Primary Action (INR Wallet & Instant Deposit Button) */}
+        {/* Zone 3: Primary Action (Virtual Demo Wallet) */}
         <div className="flex items-center shrink-0">
           <button
             type="button"
@@ -837,7 +776,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             className="flex items-center bg-[#070b14] border border-[#f59e0b]/50 hover:border-[#fbbf24] rounded-xl overflow-hidden whitespace-nowrap shrink-0 shadow-md"
           >
             <span className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-extrabold font-mono text-[#fbbf24] tabular-nums">
-              {formatINR(balance)}
+              {formatKES(balance)}
             </span>
             <span className="bg-[#f59e0b] hover:bg-[#fbbf24] text-[#070b14] px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-extrabold flex items-center gap-1.5">
               <Wallet className="w-3.5 h-3.5 shrink-0" />

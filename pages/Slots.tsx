@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { sound } from '../services/sound';
 import { ShieldCheck, Sparkles, Zap } from 'lucide-react';
 
@@ -211,11 +211,11 @@ export const Slots: React.FC = () => {
         {/* Bet Amount */}
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Total Spin Bet (₹)</span>
+            <span>Total Spin Bet (KES)</span>
             <span className="font-mono text-amber-400">5×3 · 10 Paylines</span>
           </div>
           <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -248,7 +248,7 @@ export const Slots: React.FC = () => {
                 onClick={() => setBet(amt)}
                 className="py-1.5 bg-[#151f30] hover:bg-[#1e2b42] border border-white/5 rounded-lg text-[11px] font-mono font-bold text-slate-300"
               >
-                ₹{amt >= 1000 ? `${amt / 1000}k` : amt}
+                {formatKES(amt, 0)}
               </button>
             ))}
           </div>
@@ -289,7 +289,7 @@ export const Slots: React.FC = () => {
               ? 'Spinning 5 Reels...'
               : freeSpinsLeft > 0
               ? `Use Free Spin (${freeSpinsLeft} Left · 3× Multiplier)`
-              : `Spin Reels (₹${bet.toLocaleString('en-IN')})`}
+              : `Spin Reels (${formatKES(bet, 0)})`}
           </button>
         </div>
 
@@ -355,7 +355,7 @@ export const Slots: React.FC = () => {
         <div className="h-14 flex items-center justify-center">
           {winInfo && winInfo.payout > 0 ? (
             <div className="px-6 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-mono font-black text-base sm:text-lg">
-              WON +₹{winInfo.payout.toLocaleString('en-IN')} ({winInfo.mult}× across {winInfo.linesWon} lines)
+              WON +{formatKES(winInfo.payout, 0)} ({winInfo.mult}× across {winInfo.linesWon} lines)
               {winInfo.triggeredFreeSpins ? ' + 5 FREE SPINS!' : ''}
             </div>
           ) : (

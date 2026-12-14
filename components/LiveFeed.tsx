@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { engine, formatINR } from '../services/engine';
+import { engine, formatKES } from '../services/engine';
 import { audio } from '../services/audio';
 import { Send } from 'lucide-react';
 
 const USERS = [
-  'Vikram_Mumbai',
-  'Rohan_Bengaluru',
-  'Aarav_Delhi',
-  'Karan_Hyderabad',
-  'Kabir_Pune',
-  'Aditya_Jaipur',
-  'Rohit_Indore',
-  'Suresh_Surat',
-  'Deepak_Chennai',
+  'Mwangi',
+  'Oscar',
+  'AAlbert',
+  'Kariuki',
+  'Ezekiel',
+  'Mombasa Raha',
+  'Ronald',
+  'Sue',
+  'David',
 ];
 
 const GAMES = [
@@ -20,17 +20,21 @@ const GAMES = [
   'Gold Mines',
   'Plinko 1000x',
   'European Roulette',
-  'Teen Patti Poker',
-  'Andar Bahar',
-  'Kalyan Matka',
+  'Blackjack',
+  'Baccarat',
+  'Slots',
+  'Dice',
+  'Keno',
+  'Coinflip',
+  'Wheel',
 ];
 
 const SAMPLE_MESSAGES = [
-  'Just cashed out Aviator at 18.5x for ₹45,000!',
+  'Just cashed out Aviator at 18.5x for Kes45,000!',
   'Gold Mines 3-bomb setup is hitting cleanly today.',
   'Instant UPI withdrawal arrived in my HDFC account in 30 seconds.',
   'Hit Three of a Kind in Teen Patti for a 5x bonus payout!',
-  'Andar Bahar matched on the 3rd card, smooth double up.',
+  'Kanare matched on the 3rd card, smooth double up.',
   'Plinko 16-row High Risk just dropped into the 130x bucket!',
 ];
 
@@ -176,7 +180,7 @@ export const LiveFeed: React.FC = () => {
               </div>
               <div className="text-right font-mono tabular-nums shrink-0">
                 <div className={item.won ? 'text-[#10b981] font-extrabold' : 'text-[#64748b]'}>
-                  {item.won ? `+${formatINR(item.payout, 0)}` : `-${formatINR(item.wager, 0)}`}
+                  {item.won ? `+${formatKES(item.payout, 0)}` : `-${formatKES(item.wager, 0)}`}
                 </div>
                 <div className="text-[11px] text-[#fbbf24]">{item.mult.toFixed(2)}×</div>
               </div>

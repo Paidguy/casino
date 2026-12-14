@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { engine, formatINR } from '../services/engine';
+import { engine, formatKES } from '../services/engine';
 import { LeaderboardEntry, BetResult } from '../types';
 
 const LIVE_PLAYERS = [
@@ -75,7 +75,7 @@ export const Leaderboard: React.FC = () => {
           </button>
         </div>
         <div className="text-xs text-[#94a3b8]">
-          SHA-256 Provably Fair · Instant INR Settlement
+          SHA-256 Provably Fair · Credits Only
         </div>
       </div>
 
@@ -88,7 +88,7 @@ export const Leaderboard: React.FC = () => {
                 <th className="px-4 py-3 font-semibold">Player</th>
                 <th className="px-4 py-3 font-semibold text-right">Bet Amount</th>
                 <th className="px-4 py-3 font-semibold text-right">Multiplier</th>
-                <th className="px-5 py-3 font-semibold text-right">Payout (INR)</th>
+                <th className="px-5 py-3 font-semibold text-right">Payout (KES)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -97,7 +97,7 @@ export const Leaderboard: React.FC = () => {
                   <td className="px-5 py-3 font-bold text-white">{row.game}</td>
                   <td className="px-4 py-3 text-[#94a3b8]">{row.user}</td>
                   <td className="px-4 py-3 text-right font-mono text-white tabular-nums">
-                    {formatINR(row.wager)}
+                    {formatKES(row.wager)}
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-[#fbbf24] font-bold tabular-nums">
                     {row.mult.toFixed(2)}×
@@ -107,7 +107,7 @@ export const Leaderboard: React.FC = () => {
                       row.won ? 'text-[#10b981]' : 'text-[#64748b]'
                     }`}
                   >
-                    {row.won ? `+${formatINR(row.wager * row.mult)}` : formatINR(0)}
+                    {row.won ? `+${formatKES(row.wager * row.mult)}` : formatKES(0)}
                   </td>
                 </tr>
               ))}
@@ -121,7 +121,7 @@ export const Leaderboard: React.FC = () => {
                 <th className="px-4 py-3 font-semibold">Outcome</th>
                 <th className="px-4 py-3 font-semibold text-right">Bet Amount</th>
                 <th className="px-4 py-3 font-semibold text-right">Multiplier</th>
-                <th className="px-5 py-3 font-semibold text-right">Payout (INR)</th>
+                <th className="px-5 py-3 font-semibold text-right"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -139,7 +139,7 @@ export const Leaderboard: React.FC = () => {
                       <td className="px-5 py-3 font-bold text-white">{bet.gameType}</td>
                       <td className="px-4 py-3 text-[#94a3b8]">{bet.outcome}</td>
                       <td className="px-4 py-3 text-right font-mono text-white tabular-nums">
-                        {formatINR(bet.betAmount)}
+                        {formatKES(bet.betAmount)}
                       </td>
                       <td className="px-4 py-3 text-right font-mono text-[#fbbf24] font-bold tabular-nums">
                         {bet.payoutMultiplier.toFixed(2)}×
@@ -149,7 +149,7 @@ export const Leaderboard: React.FC = () => {
                           won ? 'text-[#10b981]' : 'text-[#64748b]'
                         }`}
                       >
-                        {won ? `+${formatINR(bet.payoutAmount)}` : formatINR(0)}
+                        {won ? `+${formatKES(bet.payoutAmount)}` : formatKES(0)}
                       </td>
                     </tr>
                   );
@@ -182,7 +182,7 @@ export const Leaderboard: React.FC = () => {
                   </td>
                   <td className="px-4 py-3 text-[#94a3b8]">{entry.vipTier}</td>
                   <td className="px-4 py-3 text-right font-mono text-white tabular-nums">
-                    {formatINR(entry.wagered)}
+                    {formatKES(entry.wagered)}
                   </td>
                   <td className="px-5 py-3 text-right font-mono font-bold text-[#10b981] tabular-nums">
                     {entry.maxMultiplier.toFixed(2)}×

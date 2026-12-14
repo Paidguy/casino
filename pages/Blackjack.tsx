@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { sound } from '../services/sound';
 import { ShieldCheck, Hand, Plus, ChevronsUp, ShieldAlert } from 'lucide-react';
 
@@ -237,15 +237,15 @@ export const Blackjack: React.FC = () => {
         {/* Bet Amount */}
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Bet Amount (₹)</span>
+            <span>Bet Amount (KES)</span>
             <span className="font-mono text-slate-300">
               {status === 'PLAYING'
-                ? `Active Stake: ₹${lockedStake.toLocaleString('en-IN')}`
-                : `₹${bet.toLocaleString('en-IN')}`}
+                ? `Active Stake: ${formatKES(lockedStake, 0)}`
+                : formatKES(bet, 0)}
             </span>
           </div>
           <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -278,7 +278,7 @@ export const Blackjack: React.FC = () => {
                 onClick={() => setBet(amt)}
                 className="py-1.5 bg-[#151f30] hover:bg-[#1e2b42] border border-white/5 rounded-lg text-[11px] font-mono font-bold text-slate-300 disabled:opacity-40"
               >
-                ₹{amt >= 1000 ? `${amt / 1000}k` : amt}
+                {formatKES(amt, 0)}
               </button>
             ))}
           </div>
@@ -291,7 +291,7 @@ export const Blackjack: React.FC = () => {
               onClick={deal}
               className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(16,185,129,0.3)] active:scale-[0.99] text-sm"
             >
-              Deal Hand (₹{bet.toLocaleString('en-IN')})
+              Deal Hand ({formatKES(bet, 0)})
             </button>
           ) : (
             <div className="grid grid-cols-2 gap-2.5">
@@ -312,14 +312,14 @@ export const Blackjack: React.FC = () => {
                 disabled={playerHand.length !== 2}
                 className="col-span-2 py-3 bg-[#1e2b42] hover:bg-[#283956] disabled:opacity-40 text-white font-bold uppercase rounded-xl flex items-center justify-center gap-1.5 text-xs border border-white/10"
               >
-                <ChevronsUp className="w-4 h-4 text-amber-400" /> Double Down (+₹{lockedStake.toLocaleString('en-IN')})
+                <ChevronsUp className="w-4 h-4 text-amber-400" /> Double Down (+{formatKES(lockedStake, 0)})
               </button>
               {canBuyInsurance && (
                 <button
                   onClick={buyInsurance}
                   className="col-span-2 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold uppercase rounded-xl flex items-center justify-center gap-1.5 text-xs border border-amber-500/40"
                 >
-                  <ShieldAlert className="w-4 h-4" /> Buy 2:1 Insurance (₹{Math.floor(lockedStake / 2).toLocaleString('en-IN')})
+                  <ShieldAlert className="w-4 h-4" /> Buy 2:1 Insurance ({formatKES(Math.floor(lockedStake / 2), 0)})
                 </button>
               )}
             </div>
@@ -390,7 +390,7 @@ export const Blackjack: React.FC = () => {
               <div className="text-xs font-bold uppercase tracking-wider">{message}</div>
               {payout > 0 && (
                 <div className="text-lg font-mono font-black text-white">
-                  Payout: ₹{payout.toLocaleString('en-IN')}
+                  Payout: {formatKES(payout, 0)}
                 </div>
               )}
             </div>

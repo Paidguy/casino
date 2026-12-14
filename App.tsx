@@ -64,14 +64,14 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
         <div className="flex flex-col items-center justify-center min-h-screen bg-[#070b14] text-white p-6 text-center font-sans">
           <h1 className="text-3xl font-extrabold text-[#fbbf24] mb-2">Session Reset Required</h1>
           <p className="text-[#94a3b8] mb-6 max-w-md text-sm">
-            Local session storage encountered an outdated schema. Click below to restore your ₹25,000 INR wallet.
+            Local session storage encountered an outdated schema. Click below to restore your KSh 25,000 virtual wallet.
           </p>
           <button
             type="button"
             onClick={this.handleHardReset}
             className="px-6 py-3 bg-[#f59e0b] hover:bg-[#fbbf24] text-[#070b14] rounded-xl font-extrabold text-sm shadow-lg"
           >
-            Repair & Restore ₹25,000 Wallet
+            Repair & Restore KSh 25,000 Wallet
           </button>
         </div>
       );

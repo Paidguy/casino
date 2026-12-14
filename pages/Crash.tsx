@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Layout } from '../components/Layout';
-import { engine, formatINR } from '../services/engine';
+import { engine, formatKES } from '../services/engine';
 import { audio } from '../services/audio';
 import { GameType } from '../types';
 import { ShieldCheck, Users, Plane } from 'lucide-react';
@@ -14,11 +14,11 @@ interface SimPlayer {
 }
 
 const BOT_NAMES = [
-  'Vikram_Mumbai',
-  'Rohan_Bengaluru',
-  'Aarav_Delhi',
-  'Karan_Hyderabad',
-  'Kabir_Pune',
+  'Martin William',
+  'Mwangi',
+  'Mkubwa T',
+  'Karani',
+  'Sambejo',
 ];
 
 export default function Crash() {
@@ -453,12 +453,12 @@ export default function Crash() {
                 </button>
               </div>
 
-              {/* Bet Amount with Quick INR Chips */}
+              {/* Bet Amount with Quick KES Chips */}
               <div>
                 <div className="flex justify-between text-xs font-semibold text-[#94a3b8] mb-1.5">
-                  <span>Bet Amount (₹)</span>
+                  <span>Bet Amount (KES)</span>
                   <span className="font-mono text-[#fbbf24] font-bold tabular-nums">
-                    {formatINR(betAmount)}
+                    {formatKES(betAmount)}
                   </span>
                 </div>
                 <div className="flex h-11 bg-[#070b14] border border-white/10 focus-within:border-[#f59e0b] rounded-xl overflow-hidden">
@@ -495,7 +495,7 @@ export default function Crash() {
                       disabled={isRoundBusy || autoActive}
                       className="py-1.5 bg-[#070b14] hover:bg-[#1d2a47] border border-white/10 rounded-lg text-[11px] font-mono font-bold text-[#fbbf24] tabular-nums"
                     >
-                      ₹{chip >= 1000 ? `${chip / 1000}K` : chip}
+                      {formatKES(chip, 0)}
                     </button>
                   ))}
                 </div>
@@ -599,7 +599,7 @@ export default function Crash() {
                       >
                         <span>CASHED OUT @ {cashedMultiplier.toFixed(2)}×</span>
                         <span className="text-xs font-mono tabular-nums mt-0.5">
-                          WON +{formatINR(activeStakeRef.current * cashedMultiplier)}
+                          WON +{formatKES(activeStakeRef.current * cashedMultiplier)}
                         </span>
                       </button>
                     ) : (
@@ -610,7 +610,7 @@ export default function Crash() {
                       >
                         <span>CASH OUT NOW</span>
                         <span className="text-xs font-mono tabular-nums mt-0.5">
-                          {formatINR(activeStakeRef.current * displayMultiplier)} (
+                          {formatKES(activeStakeRef.current * displayMultiplier)} (
                           {displayMultiplier.toFixed(2)}×)
                         </span>
                       </button>
@@ -635,7 +635,7 @@ export default function Crash() {
                       disabled={betAmount <= 0}
                       className="w-full h-14 bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] hover:from-[#d97706] hover:to-[#f59e0b] text-[#070b14] font-extrabold text-sm rounded-xl shadow-lg flex items-center justify-center"
                     >
-                      Place Bet ({formatINR(betAmount, 0)})
+                      Place Bet ({formatKES(betAmount, 0)})
                     </button>
                   )
                 ) : (
@@ -647,7 +647,7 @@ export default function Crash() {
                         className="w-full h-12 bg-[#10b981] hover:bg-[#059669] text-[#070b14] font-extrabold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 font-mono tabular-nums"
                       >
                         <span>MANUAL CASH OUT</span>
-                        <span>({formatINR(activeStakeRef.current * displayMultiplier)})</span>
+                        <span>({formatKES(activeStakeRef.current * displayMultiplier)})</span>
                       </button>
                     )}
                     <button
@@ -690,8 +690,8 @@ export default function Crash() {
                         }`}
                       >
                         {p.cashedOut
-                          ? `+${formatINR(p.bet * p.target, 0)} (${p.target.toFixed(2)}×)`
-                          : formatINR(p.bet, 0)}
+                          ? `+${formatKES(p.bet * p.target, 0)} (${p.target.toFixed(2)}×)`
+                          : formatKES(p.bet, 0)}
                       </span>
                     </div>
                   ))}
@@ -757,7 +757,7 @@ export default function Crash() {
 
                   {cashedMultiplier !== null && (
                     <div className="inline-block px-3.5 py-1.5 rounded-xl bg-[#10b981]/20 border border-[#10b981] text-[#10b981] text-xs font-extrabold font-mono tabular-nums">
-                      CASHED OUT +{formatINR(activeStakeRef.current * cashedMultiplier)} @{' '}
+                      CASHED OUT +{formatKES(activeStakeRef.current * cashedMultiplier)} @{' '}
                       {cashedMultiplier.toFixed(2)}×
                     </div>
                   )}
@@ -769,7 +769,7 @@ export default function Crash() {
             <div className="flex items-center justify-between text-[11px] sm:text-xs text-[#94a3b8] pt-2 border-t border-white/10">
               <span>
                 {mode === 'AUTO' || autoCashOutEnabled
-                  ? `Auto Cash Out: ${cashOutAt.toFixed(2)}× (${formatINR(betAmount * cashOutAt)})`
+                  ? `Auto Cash Out: ${cashOutAt.toFixed(2)}× (${formatKES(betAmount * cashOutAt)})`
                   : 'Mode: Manual Cash Out Anytime'}
               </span>
               <span>Max Multiplier: 10,000×</span>

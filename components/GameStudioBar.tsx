@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   engine,
-  formatINR,
+  formatKES,
   sha256Sync,
   hmacSha256Sync,
   generateProvablyFairFloats,
@@ -239,7 +239,7 @@ export const GameStudioBar: React.FC<{ pathname: string }> = ({ pathname }) => {
                 netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
               }`}
             >
-              ({netProfit >= 0 ? '+' : ''}₹{Math.floor(netProfit).toLocaleString('en-IN')})
+              ({netProfit >= 0 ? '+' : ''}{formatKES(netProfit, 0)})
             </span>
           </button>
 
@@ -280,10 +280,10 @@ export const GameStudioBar: React.FC<{ pathname: string }> = ({ pathname }) => {
               }`}
             >
               {netProfit >= 0 ? '+' : ''}
-              {formatINR(netProfit)}
+              {formatKES(netProfit)}
             </div>
             <div className="text-[11px] text-slate-400 mt-1">
-              Wagered: <span className="font-mono text-white">{formatINR(session.totalWagered, 0)}</span>
+              Wagered: <span className="font-mono text-white">{formatKES(session.totalWagered, 0)}</span>
             </div>
           </div>
 

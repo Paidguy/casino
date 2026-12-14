@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { ArrowDownLeft, ArrowUpRight, Lock, Gift } from 'lucide-react';
 
 export const Transactions: React.FC = () => {
@@ -15,20 +15,20 @@ export const Transactions: React.FC = () => {
         <div>
           <h1 className="text-2xl font-black text-white">Wallet & Vault Ledger</h1>
           <p className="text-sm text-slate-400">
-            Complete history of your INR deposits, withdrawals, vault transfers, and VIP rewards.
+            Complete history of your KES credits and withdrawals, vault transfers, and VIP rewards.
           </p>
         </div>
         <div className="flex gap-3">
           <div className="bg-[#111927] px-4 py-2.5 rounded-xl border border-white/10">
             <div className="text-[10px] uppercase font-bold text-slate-400">Wallet Balance</div>
             <div className="text-base font-mono font-black text-white">
-              ₹{Math.floor(state.balance).toLocaleString('en-IN')}
+              {formatKES(state.balance, 0)}
             </div>
           </div>
           <div className="bg-[#111927] px-4 py-2.5 rounded-xl border border-white/10">
             <div className="text-[10px] uppercase font-bold text-amber-400">Vault Balance</div>
             <div className="text-base font-mono font-black text-amber-400">
-              ₹{Math.floor(state.vaultBalance).toLocaleString('en-IN')}
+              {formatKES(state.vaultBalance, 0)}
             </div>
           </div>
         </div>
@@ -43,7 +43,7 @@ export const Transactions: React.FC = () => {
                 <th className="py-3.5 px-5">Method & Reference</th>
                 <th className="py-3.5 px-5">Time</th>
                 <th className="py-3.5 px-5">Status</th>
-                <th className="py-3.5 px-5 text-right">Amount (INR)</th>
+                <th className="py-3.5 px-5 text-right">Amount (KES)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -61,7 +61,7 @@ export const Transactions: React.FC = () => {
                       <span>{tx.type.replace('_', ' ')}</span>
                     </td>
                     <td className="py-3.5 px-5">
-                      <div className="text-slate-200 font-medium">{tx.method || 'Instant INR Transfer'}</div>
+                      <div className="text-slate-200 font-medium">{tx.method || 'Credit Transfer'}</div>
                       {tx.utr && (
                         <div className="text-[11px] font-mono text-slate-500">UTR #{tx.utr}</div>
                       )}
@@ -79,7 +79,7 @@ export const Transactions: React.FC = () => {
                         isOutflow ? 'text-rose-400' : 'text-emerald-400'
                       }`}
                     >
-                      {isOutflow ? '-' : '+'}₹{Math.abs(tx.amount).toLocaleString('en-IN')}
+                      {isOutflow ? '-' : '+'}{formatKES(Math.abs(tx.amount), 0)}
                     </td>
                   </tr>
                 );

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { sound } from '../services/sound';
 import { ShieldCheck, Sparkles } from 'lucide-react';
 
@@ -95,11 +95,11 @@ export const Coinflip: React.FC = () => {
 
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Bet Amount (₹)</span>
+            <span>Bet Amount (KES)</span>
             <span className="font-mono text-emerald-400">Next Flip: {nextMult}×</span>
           </div>
           <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -161,7 +161,7 @@ export const Coinflip: React.FC = () => {
               ? 'Flipping Coin...'
               : inStreakSession
               ? `Flip Again for ${nextMult}×`
-              : `Start Flip (₹${bet.toLocaleString('en-IN')})`}
+              : `Start Flip (${formatKES(bet, 0)})`}
           </button>
 
           {inStreakSession && streak > 0 && (
@@ -170,7 +170,7 @@ export const Coinflip: React.FC = () => {
               disabled={flipping}
               className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black uppercase tracking-wider rounded-xl transition-all shadow-[0_8px_25px_rgba(16,185,129,0.3)] text-sm"
             >
-              Cash Out ₹{currentPayout.toLocaleString('en-IN')} ({currentMult}×)
+              Cash Out {formatKES(currentPayout, 0)} ({currentMult}×)
             </button>
           )}
         </div>
@@ -202,7 +202,7 @@ export const Coinflip: React.FC = () => {
           <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
             Selected: <span className="text-amber-400">{choice}</span> · Next Flip Pays:{' '}
             <span className="text-emerald-400 font-mono">
-              ₹{Math.floor((inStreakSession ? lockedStake : bet) * nextMult).toLocaleString('en-IN')} ({nextMult}×)
+              {formatKES(Math.floor((inStreakSession ? lockedStake : bet) * nextMult), 0)} ({nextMult}×)
             </span>
           </div>
         </div>

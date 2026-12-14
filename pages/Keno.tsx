@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { sound } from '../services/sound';
 import { ShieldCheck, Shuffle, Trash2 } from 'lucide-react';
 
@@ -82,11 +82,11 @@ export const Keno: React.FC = () => {
       <div className="w-full lg:w-[340px] bg-[#0b101b] p-5 flex flex-col gap-4 border-t lg:border-t-0 lg:border-r border-white/10 shrink-0">
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Bet Amount (₹)</span>
-            <span className="font-mono text-slate-300">₹{bet.toLocaleString('en-IN')}</span>
+            <span>Bet Amount (KES)</span>
+            <span className="font-mono text-slate-300">{formatKES(bet, 0)}</span>
           </div>
           <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -142,7 +142,7 @@ export const Keno: React.FC = () => {
               ? 'Drawing 10 Numbers...'
               : selected.length === 0
               ? 'Select 1–10 Numbers'
-              : `Play Round (₹${bet.toLocaleString('en-IN')})`}
+              : `Play Round (${formatKES(bet, 0)})`}
           </button>
         </div>
 

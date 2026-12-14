@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Layout } from '../components/Layout';
 import { Link } from 'react-router-dom';
 import { audio } from '../services/audio';
-import { engine, formatINR, LIVE_BAZAR_MARKETS } from '../services/engine';
+import { engine, formatKES, LIVE_BAZAR_MARKETS } from '../services/engine';
 import { Leaderboard } from '../components/Leaderboard';
 import { GameArtwork } from '../components/GameArtwork';
 import { GameType } from '../types';
@@ -227,10 +227,10 @@ export default function Lobby() {
     topupTimerRef.current = setTimeout(() => setTopupNotice(null), 4000);
   };
 
-  const handleQuickUpiDeposit = () => {
-    const utr = engine.deposit(5000, 'Instant UPI Quick Credit');
+  const handleQuickCredit = () => {
+    const reference = engine.deposit(5000, 'Quick Wallet Credit');
     audio.playWin();
-    showNotice(`+₹5,000 credited via Instant UPI · Ref #${utr}`);
+    showNotice(`${formatKES(5000, 0)} added to your virtual wallet · Ref #${reference}`);
   };
 
   const handleClaimBonus = () => {
@@ -238,7 +238,7 @@ export default function Lobby() {
     const bonus = amounts[Math.floor(Math.random() * amounts.length)];
     const utr = engine.deposit(bonus, 'Daily VIP Bonus Reward');
     audio.playWin();
-    showNotice(`Daily Bonus Claimed! +${formatINR(bonus, 0)} added to Wallet · #${utr}`);
+    showNotice(`Daily Bonus Claimed! +${formatKES(bonus, 0)} added to Wallet · #${utr}`);
   };
 
   const handleQuickMatkaPlay = () => {
@@ -327,12 +327,12 @@ export default function Lobby() {
 
             <div className="space-y-3.5 max-w-xl relative z-10">
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#fbbf24]">
-                <span>Premier Indian Online Casino</span>
+                <span>Premier Online Casino</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#10b981]">Instant UPI & IMPS</span>
+                <span className="text-[#10b981]">KES Virtual Wallet</span>
                 <span aria-hidden="true">·</span>
                 <span className="text-white/85 font-mono tabular-nums">
-                  Live Jackpot Pool: {formatINR(jackpotPool, 0)}
+                  Live Jackpot Pool: {formatKES(jackpotPool, 0)}
                 </span>
               </div>
 
@@ -340,11 +340,11 @@ export default function Lobby() {
                 className="text-2xl sm:text-4xl font-extrabold font-display text-white tracking-tight leading-tight"
                 style={{ textWrap: 'balance' } as React.CSSProperties}
               >
-                Modern Casino Originals & Live Indian Classics
+                Modern Casino Games & Originals
               </h1>
 
               <p className="text-xs sm:text-sm text-[#cbd5e1] leading-relaxed">
-                Play provably fair high-multiplier originals and classic Indian table games with instant INR settlement. Fly Aviator Crash up to 10,000×, uncover 24K Gold Mines, or play Teen Patti, Andar Bahar, and Kalyan Matka.
+                Play exciting casino games and high-multiplier originals. Play Aviator Crash, uncover hidden rewards in Mines, and enjoy a growing collection of classic casino experiences.
               </p>
             </div>
 
@@ -373,11 +373,11 @@ export default function Lobby() {
               </button>
               <button
                 type="button"
-                onClick={handleQuickUpiDeposit}
+                onClick={handleQuickCredit}
                 className="px-3 py-2.5 text-xs font-bold text-[#94a3b8] hover:text-white flex items-center gap-1.5 whitespace-nowrap"
               >
                 <QrCode className="w-4 h-4 text-[#f59e0b]" />
-                <span>+₹5,000 Quick UPI</span>
+                <span>+KSh 5,000 Quick Credit</span>
               </button>
             </div>
 
@@ -414,7 +414,7 @@ export default function Lobby() {
               <div>
                 <div className="text-[11px] text-[#94a3b8]">Total Wagered</div>
                 <div className="text-sm font-extrabold font-mono text-white tabular-nums mt-0.5">
-                  {formatINR(session.totalWagered)}
+                  {formatKES(session.totalWagered)}
                 </div>
               </div>
               <div>
@@ -425,7 +425,7 @@ export default function Lobby() {
                   }`}
                 >
                   {netProfit >= 0 ? '+' : ''}
-                  {formatINR(netProfit)}
+                  {formatKES(netProfit)}
                 </div>
               </div>
             </div>
@@ -434,7 +434,7 @@ export default function Lobby() {
               <div className="text-xs text-[#94a3b8]">
                 Available Rakeback:{' '}
                 <span className="text-[#10b981] font-mono font-bold tabular-nums">
-                  {formatINR(session.rakebackBalance)}
+                  {formatKES(session.rakebackBalance)}
                 </span>
               </div>
               <button
@@ -443,7 +443,7 @@ export default function Lobby() {
                   const claimed = engine.claimRakeback();
                   if (claimed > 0) {
                     audio.playWin();
-                    showNotice(`Claimed ${formatINR(claimed)} VIP Rakeback to Wallet!`);
+                    showNotice(`Claimed ${formatKES(claimed)} VIP Rakeback to Wallet!`);
                   }
                 }}
                 disabled={session.rakebackBalance <= 0}
@@ -542,7 +542,7 @@ export default function Lobby() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Aviator, Mines, Teen Patti..."
+              placeholder="Search casino games..."
               className="w-full h-10 bg-[#0d1322] border border-white/10 focus:border-[#f59e0b] rounded-xl pl-9 pr-3.5 text-xs text-white placeholder:text-[#64748b] outline-none"
             />
           </div>
@@ -587,100 +587,6 @@ export default function Lobby() {
           ))}
         </section>
 
-        {/* Live Indian Matka Markets & Instant Single-Digit Draw */}
-        <section className="bg-[#0d1322] border border-white/10 rounded-2xl p-4 sm:p-6 space-y-5 shadow-xl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base sm:text-lg font-extrabold font-display text-white">
-                Live Indian Matka Markets & Instant Number Draw
-              </h2>
-              <p className="text-xs text-[#94a3b8]">
-                Official Kalyan, Worli & Milan draw results · Pick any digit (0–9) below for an instant ₹500 draw (9.5× payout)
-              </p>
-            </div>
-            <Link
-              to="/matka"
-              onClick={() => audio.playClick()}
-              className="px-4 py-2 bg-[#131c31] hover:bg-[#1d2a47] border border-[#f59e0b]/40 text-[#fbbf24] font-extrabold text-xs rounded-xl whitespace-nowrap w-fit"
-            >
-              Open Full Matka Game →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
-            {LIVE_BAZAR_MARKETS.map((mkt) => (
-              <Link
-                key={mkt.id}
-                to="/matka"
-                onClick={() => audio.playClick()}
-                className="bg-[#070b14] hover:bg-[#131c31] border border-white/10 hover:border-[#f59e0b]/50 rounded-xl p-3 text-center transition-colors"
-              >
-                <div className="text-xs font-bold text-white truncate">{mkt.name}</div>
-                <div className="text-base sm:text-lg font-extrabold font-mono text-[#fbbf24] my-1 tracking-wider tabular-nums">
-                  {mkt.openPanna}-{mkt.jodi}-{mkt.closePanna}
-                </div>
-                <div className="text-[11px] text-[#94a3b8] font-mono">
-                  {mkt.openTime} · <span className="text-[#10b981]">{mkt.status}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {/* Interactive 1-Tap Single Digit Draw */}
-          <div className="bg-[#070b14] border border-white/10 rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-2 flex-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-white">
-                  Instant Single Digit Draw (0–9) · Pays 9.50× (₹500 → ₹4,750)
-                </span>
-                <span className="font-mono text-[#fbbf24]">Selected Digit: #{quickDigit}</span>
-              </div>
-              <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                {Array.from({ length: 10 }, (_, i) => i).map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => {
-                      setQuickDigit(num);
-                      audio.playClick();
-                    }}
-                    className={`h-10 rounded-lg font-mono font-extrabold text-sm border transition-colors ${
-                      quickDigit === num
-                        ? 'bg-[#f59e0b] text-[#070b14] border-white'
-                        : 'bg-[#131c31] hover:bg-[#1d2a47] text-white border-white/10'
-                    }`}
-                  >
-                    {num}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-              {quickMatkaResult && (
-                <div
-                  className={`px-3.5 py-2 rounded-xl border font-mono text-xs font-extrabold text-center ${
-                    quickMatkaResult.won
-                      ? 'bg-[#10b981]/20 border-[#10b981] text-[#10b981]'
-                      : 'bg-[#131c31] border-white/10 text-[#94a3b8]'
-                  }`}
-                >
-                  {quickMatkaResult.won
-                    ? `WIN! Drawn #${quickMatkaResult.digit} · +${formatINR(quickMatkaResult.payout, 0)}`
-                    : `Drawn Digit: #${quickMatkaResult.digit} (${quickMatkaResult.panna}-${quickMatkaResult.pair})`}
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={handleQuickMatkaPlay}
-                disabled={drawingQuickMatka}
-                className="h-11 px-5 bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] hover:from-[#d97706] hover:to-[#f59e0b] text-[#070b14] font-extrabold text-xs sm:text-sm rounded-xl shadow-lg whitespace-nowrap"
-              >
-                {drawingQuickMatka ? 'Drawing...' : `Play Digit #${quickDigit} (₹500)`}
-              </button>
-            </div>
-          </div>
-        </section>
 
         {/* Platform Feature Callout Strip */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -690,9 +596,9 @@ export default function Lobby() {
           >
             <QrCode className="w-5 h-5 text-[#f59e0b] shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-sm font-bold text-white">UPI, Paytm & IMPS Cashier</h3>
+              <h3 className="text-sm font-bold text-white">Wallet & Transactions</h3>
               <p className="text-xs text-[#94a3b8] mt-1 leading-relaxed">
-                View all instant INR deposits, 12-digit UTR references, and personal Vault transfers.
+                Review your virtual wallet activity, credit history, and personal Vault transfers.
               </p>
             </div>
           </Link>

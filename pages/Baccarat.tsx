@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { gameEngine } from '../services/engine';
+import { gameEngine, formatKES } from '../services/engine';
 import { sound } from '../services/sound';
 import { ShieldCheck } from 'lucide-react';
 
@@ -204,11 +204,11 @@ export const Baccarat: React.FC = () => {
         {/* Bet Amount */}
         <div>
           <div className="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
-            <span>Main Bet (₹)</span>
-            <span className="font-mono text-slate-300">₹{bet.toLocaleString('en-IN')}</span>
+            <span>Main Bet (KES)</span>
+            <span className="font-mono text-slate-300">{formatKES(bet, 0)}</span>
           </div>
           <div className="flex bg-[#151f30] rounded-xl border border-white/10 focus-within:border-amber-500/60 overflow-hidden">
-            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">₹</div>
+            <div className="flex items-center pl-3.5 text-amber-400 font-mono font-bold">KSh</div>
             <input
               type="number"
               value={bet}
@@ -268,7 +268,7 @@ export const Baccarat: React.FC = () => {
           >
             {dealing
               ? 'Dealing Punto Banco...'
-              : `Deal ${selection} (₹${totalWager.toLocaleString('en-IN')})`}
+              : `Deal ${selection} (${formatKES(totalWager, 0)})`}
           </button>
         </div>
 
@@ -358,7 +358,7 @@ export const Baccarat: React.FC = () => {
               </span>
               <span className="font-mono font-bold text-white">
                 {lastResult.payout > 0
-                  ? `Payout: ₹${lastResult.payout.toLocaleString('en-IN')}`
+                  ? `Payout: ${formatKES(lastResult.payout, 0)}`
                   : 'No Return'}
               </span>
             </div>
